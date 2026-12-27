@@ -118,7 +118,17 @@ MSG_EXTRA={
   "pre_ok":"நன்றி. கூரியர் நாளை வருவார். பணத்தை தயாராக வைத்திருங்கள்.","addr_prompt":"சரி. முழு முகவரியை அனுப்புங்கள்: வீடு/flat எண், அருகிலுள்ள landmark மற்றும் 6-இலக்க பின்கோடு.",
   "tap":"கீழே உள்ள விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.","brand_block":"இந்த brand chat-ல் இந்த மாற்றத்தை அனுமதிக்கவில்லை. Ops குழுவிடம் ஒப்படைக்கிறேன்."},
 }
-for _l,_d in MSG_EXTRA.items(): MSG[_l].update(_d)
+_MSG_SAFE={
+ "en":{"write_fail":"Sorry, I could not update this in our system just now. Our ops team will confirm it with you shortly; nothing has been changed yet.",
+       "unserviceable":"Sorry, we do not deliver to pincode {pin}. Please check it and send the correct 6-digit pincode."},
+ "hinglish":{"write_fail":"Sorry, abhi system mein update nahi ho paya. Ops team jaldi aapse confirm karegi; abhi kuch change nahi hua hai.",
+       "unserviceable":"Sorry, pincode {pin} par hum delivery nahi karte. Check karke sahi 6-digit pincode bhejo."},
+ "hi":{"write_fail":"क्षमा करें, अभी सिस्टम में अपडेट नहीं हो पाया। Ops टीम जल्द आपसे पुष्टि करेगी; अभी कुछ नहीं बदला गया है।",
+       "unserviceable":"क्षमा करें, पिनकोड {pin} पर हम डिलीवरी नहीं करते। कृपया जाँचकर सही 6-अंक पिनकोड भेजें।"},
+ "ta":{"write_fail":"மன்னிக்கவும், இப்போது system-ல் update செய்ய முடியவில்லை. Ops குழு விரைவில் உறுதிப்படுத்தும்; இன்னும் எதுவும் மாற்றப்படவில்லை.",
+       "unserviceable":"மன்னிக்கவும், பின்கோடு {pin}-க்கு நாங்கள் டெலிவரி செய்வதில்லை. சரியான 6-இலக்க பின்கோடு அனுப்புங்கள்."},
+}
+for _l,_d in MSG_EXTRA.items(): MSG[_l].update(_d); MSG[_l].update(_MSG_SAFE[_l])
 STOP_WORDS=["stop","unsubscribe","message mat karo","msg mat karo","messages band karo","message band karo","मैसेज मत भेजो","संदेश मत भेजें","मैसेज बंद करो","செய்தி அனுப்ப வேண்டாம்"]
 ADDR_REQ=["change address","address badlo","address change","पता बदलें","पता बदलना","முகவரி மாற்று","new address","naya address"]
 AVAILABLE=["i will be available","i'll be available","will be available","main ghar pe rahunga","ghar pe rahunga","मैं उपलब्ध रहूँगा","उपलब्ध रहूँगा","நான் இருப்பேன்"]
@@ -130,16 +140,41 @@ DISPUTES=Disputes(); VOICE=VoiceQueue(provider=os.environ.get("VOICE_PROVIDER") 
 LLM=LLMFallback(key=os.environ.get("LLM_API_KEY",""),base=os.environ.get("LLM_BASE_URL","https://api.openai.com/v1"),
                 model=os.environ.get("LLM_MODEL","gpt-4o-mini"))
 
-def summary(a):
-    if a["action"]=="reattempt": return f"re-attempt in {a['day_offset']} day(s), {a['slot']} ({a.get('date','')})"
-    if a["action"]=="address_update": return f"address {a.get('line1')}, near {a.get('landmark')}, pincode {a.get('pincode')}"
-    if a["action"]=="prepaid": return "switch to prepaid, payment link from TMS"
-    if a["action"]=="rto": return "mark return to origin"
-    return a["action"]
+_SLOT_L={"en":{"morning":"morning","afternoon":"afternoon","evening":"evening"},
+         "hinglish":{"morning":"subah","afternoon":"dopahar","evening":"shaam"},
+         "hi":{"morning":"सुबह","afternoon":"दोपहर","evening":"शाम"},
+         "ta":{"morning":"காலை","afternoon":"மதியம்","evening":"மாலை"}}
+_DAY_L={"en":["today","tomorrow","day after tomorrow","in 3 days"],"hinglish":["aaj","kal","parso","3 din baad"],
+        "hi":["आज","कल","परसों","3 दिन बाद"],"ta":["இன்று","நாளை","நாளை மறுநாள்","3 நாட்களில்"]}
+_SUM={"en":{"re":"re-attempt {day} ({date}), {slot}","addr":"new address {line1}, near {lm}, pincode {pin}",
+            "pre":"switch to prepaid; we will send a payment link","rto":"return the order to the seller"},
+      "hinglish":{"re":"dobara delivery {day} ({date}) {slot}","addr":"naya address {line1}, {lm} ke paas, pincode {pin}",
+            "pre":"prepaid mein badlav; payment link bhejenge","rto":"order wapas seller ko bhejna"},
+      "hi":{"re":"दोबारा डिलीवरी {day} ({date}) {slot}","addr":"नया पता {line1}, {lm} के पास, पिनकोड {pin}",
+            "pre":"प्रीपेड में बदलाव; भुगतान लिंक भेजेंगे","rto":"ऑर्डर विक्रेता को वापस भेजना"},
+      "ta":{"re":"மீண்டும் டெலிவரி {day} ({date}) {slot}","addr":"புதிய முகவரி {line1}, {lm} அருகில், பின்கோடு {pin}",
+            "pre":"prepaid-க்கு மாற்றம்; payment link அனுப்புவோம்","rto":"ஆர்டரை விற்பனையாளருக்கு திருப்பி அனுப்புதல்"}}
+def summary(a,lang="en"):
+    """Confirmation summary in the customer's language and script. The day word
+    is computed from the real date (Sunday shifts), so it never contradicts it."""
+    L=lang if lang in _SUM else "en"; S=_SUM[L]; k=a["action"]
+    if k=="reattempt":
+        try: off=(date.fromisoformat(a.get("date"))-today_ist()).days
+        except Exception: off=a.get("day_offset",1)
+        day=_DAY_L[L][off] if 0<=off<=3 else ""
+        return S["re"].format(day=day,date=a.get("date",""),slot=_SLOT_L[L].get(a.get("slot"),a.get("slot")))
+    if k=="address_update": return S["addr"].format(line1=a.get("line1"),lm=a.get("landmark"),pin=a.get("pincode"))
+    if k=="prepaid": return S["pre"]
+    if k=="rto": return S["rto"]
+    return k
 
+IST_TZ=timezone(timedelta(hours=5,minutes=30))
+def today_ist(): return datetime.now(IST_TZ).date()
 def reattempt_date(offset, today=None):
-    d=(today or date.today())+timedelta(days=offset)
+    """TMS rule: today..+3 days in IST, never Sunday. Servers run in UTC, so use IST."""
+    base=today or today_ist(); d=base+timedelta(days=offset)
     while d.weekday()==6: d+=timedelta(days=1)  # no Sunday
+    if (d-base).days>3: d-=timedelta(days=2)    # Sunday->Monday overflowed the window: use Saturday
     return d.isoformat()
 
 def validate_action(a):
@@ -184,6 +219,16 @@ class Conv:
                            self.policy["allowed_actions"],self.slot_draft)
     def event(self,kind,detail=None):
         self.timeline.append({"ts":datetime.now(timezone.utc).isoformat(),"type":kind,"detail":detail or {}})
+    def _pin_blocked(self,a):
+        """Pincode serviceability BEFORE confirming (never confirm an address the TMS will reject)."""
+        chk=getattr(self,"pin_check",None)
+        if not chk or not a.get("pincode"): return False
+        try: ok=chk(a["pincode"])
+        except Exception: ok=None
+        if ok is False:
+            self.addr_draft={k:v for k,v in a.items() if k!="pincode"}; self.event("pincode_not_serviceable",{"pincode":a["pincode"]})
+            return True
+        return False
     def reply(self,text):
         with self.lock: return self._reply(text)
     def _reply(self,text):
@@ -249,32 +294,36 @@ class Conv:
                 self.pending={"action":"reattempt","day_offset":day2 if day2 is not None else self.pending["day_offset"],
                               "slot":slot2 or self.pending["slot"]}
                 self.pending["date"]=reattempt_date(self.pending["day_offset"])
-                return out(m["confirm"].format(summary=summary(self.pending)),None,"awaiting_confirmation")
+                return out(m["confirm"].format(summary=summary(self.pending,lang)),None,"awaiting_confirmation")
             if not validate_action(self.pending):
                 bad=self.pending; self.pending=None; self.event("invalid_pending",{"action":bad.get("action")})
                 return out(m["ask"],None,"open")
             self.action={**self.pending,"confirmed":True}; self.pending=None
-            return out(m["done"].format(summary=summary(self.action)),self.action,"resolved")
+            return out(m["done"].format(summary=summary(self.action,lang)),self.action,"resolved")
         if self.pending and any(low==w or low.startswith(w+" ") or low.startswith(w+",") for w in NO_WORDS):
             self.pending=None; self.event("pending_discarded",{})
             return out(m["nocorrect"],None,"open")
         # pincode correction for pending address draft
         pin=re.search(r"\b([1-9]\d{5})\b",text)
         if getattr(self,"addr_draft",None) and pin and len(text)<40 and self.state=="awaiting_pincode":
-            a=dict(self.addr_draft); a["pincode"]=pin.group(1); self.addr_draft=None; self.pending=a
-            return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+            a=dict(self.addr_draft); a["pincode"]=pin.group(1); self.addr_draft=None
+            if self._pin_blocked(a): return out(m["unserviceable"].format(pin=a.get("pincode")),None,"awaiting_pincode")
+            self.pending=a
+            return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
         if getattr(self,"addr_draft",None) and self.state=="awaiting_landmark":
             lm=parse_address(text)["landmark"]
             if lm:
-                a={**self.addr_draft,"landmark":lm}; self.addr_draft=None; self.pending=a
-                return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+                a={**self.addr_draft,"landmark":lm}; self.addr_draft=None
+                if self._pin_blocked(a): return out(m["unserviceable"].format(pin=a.get("pincode")),None,"awaiting_pincode")
+                self.pending=a
+                return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
             return out(m["landmark"],None,"awaiting_landmark")
         if any(w in low or w in text for w in DISCOUNT):
             self.action={"action":"no_promise"}; return out(m["discount"],self.action,"open")
         if any(w in low or w in text for w in PREPAID):
-            self.pending={"action":"prepaid"}; return out(m["confirm"].format(summary=summary(self.pending)),None,"awaiting_confirmation")
+            self.pending={"action":"prepaid"}; return out(m["confirm"].format(summary=summary(self.pending,lang)),None,"awaiting_confirmation")
         if any(w in low or w in text for w in RTO):
-            self.pending={"action":"rto","reason":"customer_refused"}; return out(m["confirm"].format(summary=summary(self.pending)),None,"awaiting_confirmation")
+            self.pending={"action":"rto","reason":"customer_refused"}; return out(m["confirm"].format(summary=summary(self.pending,lang)),None,"awaiting_confirmation")
         if any(w in low or w in text for w in REDIRECT):
             self.action={"action":"redirect"}; return out(m["redirect"],self.action,"open")
         day,slot=parse_day_slot(text)
@@ -287,11 +336,13 @@ class Conv:
             if not addr["landmark"] or not addr["line1"]:
                 self.addr_draft={"action":"address_update",**addr,"city":self.meta.get("city")}
                 return out(m["landmark"],None,"awaiting_landmark")
-            a={"action":"address_update",**addr,"city":self.meta.get("city")}; self.pending=a
-            return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+            a={"action":"address_update",**addr,"city":self.meta.get("city")}
+            if self._pin_blocked(a): return out(m["unserviceable"].format(pin=a.get("pincode")),None,"awaiting_pincode")
+            self.pending=a
+            return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
         if day is not None and slot:
             a={"action":"reattempt","day_offset":day,"slot":slot,"date":reattempt_date(day)}; self.pending=a
-            return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+            return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
         # Partial slot info: keep what we heard, ask only for the missing half.
         if day is not None or slot:
             prev=getattr(self,"slot_draft",{}) or {}
@@ -299,7 +350,7 @@ class Conv:
             slot=slot or prev.get("slot")
             if day is not None and slot:
                 a={"action":"reattempt","day_offset":day,"slot":slot,"date":reattempt_date(day)}; self.pending=a; self.slot_draft=None
-                return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+                return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
             self.slot_draft={"day_offset":day,"slot":slot}
             ask={"en":"Which slot works — morning, afternoon or evening?" if day is not None else "Which day — today, tomorrow or day after tomorrow?",
                  "hinglish":"Kaunsa slot theek hai — subah, dopahar ya shaam?" if day is not None else "Kaunsa din — aaj, kal ya parso?",
@@ -316,10 +367,10 @@ class Conv:
                 return out(m["stop"],self.action,"opted_out")
             if g and g["intent"]=="reattempt" and g.get("day_offset") is not None and g.get("slot"):
                 a={"action":"reattempt","day_offset":g["day_offset"],"slot":g["slot"],"date":reattempt_date(g["day_offset"]),"via":"llm"}
-                self.pending=a; return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+                self.pending=a; return out(m["confirm"].format(summary=summary(a,lang)),None,"awaiting_confirmation")
             if g and g["intent"] in ("prepaid","rto"):
                 self.pending={"action":g["intent"],"via":"llm"}
-                return out(m["confirm"].format(summary=summary(self.pending)),None,"awaiting_confirmation")
+                return out(m["confirm"].format(summary=summary(self.pending,lang)),None,"awaiting_confirmation")
             if g and g["intent"]=="address_update":
                 return out(m["addr_prompt"],None,"awaiting_address")
         self.clarifications+=1
@@ -345,10 +396,10 @@ class Conv:
         return {"conversation_id":self.id,**self.meta,"language":self.lang,"state":self.state,"action":self.action,"pending":self.pending,"reminders":self.reminders,"taken_over":self.taken_over,"turns":self.turns,"created":self.created,"timeline":self.timeline,"attempt_verified":self.attempt_verified,"clarifications":self.clarifications,"outbound":self.outbound,
                 "arm":self.arm,"buttons":getattr(self,"buttons",[]),"channel":"whatsapp" if getattr(self,"phone",None) else "api"}
     def to_state(self):
-        return {k:v for k,v in vars(self).items() if k not in ("lock","tms_client")}
+        return {k:v for k,v in vars(self).items() if k not in ("lock","tms_client","pin_check")}
     @classmethod
     def from_state(cls,d):
-        c=cls.__new__(cls); c.__dict__.update(d); c.lock=threading.Lock(); c.tms_client=None
+        c=cls.__new__(cls); c.__dict__.update(d); c.lock=threading.Lock(); c.tms_client=None; c.pin_check=None
         c.policy=BRANDS.get(c.meta.get("brand")); return c
 
 CONVS={}
@@ -411,6 +462,25 @@ class TMSClient:
         code,data=self.call("POST",f"/v1/shipments/{awb}/{ep}",body,idem=idem)
         return {"ok":200<=code<300,"status":code,"idempotency_key":idem,"response":data}
 tms=TMSClient()
+def make_pin_check(client):
+    """-> fn(pincode) returning True/False, or None when the TMS can't tell us (then the write-time check still runs)."""
+    def chk(pin):
+        code,data=client.call("GET",f"/v1/pincodes/{pin}",retries=3)
+        if code==200 and isinstance(data,dict) and "serviceable" in data: return bool(data["serviceable"]) and data.get("valid",True) is not False
+        return None
+    return chk
+def tms_applied(action,s):
+    """Does the TMS shipment already reflect this action? (truth check for lost responses)"""
+    if not isinstance(s,dict): return False
+    a=action.get("action")
+    if a=="reattempt":
+        na=s.get("next_attempt") or {}; return na.get("date")==action.get("date") and na.get("slot")==action.get("slot")
+    if a=="address_update":
+        ad=s.get("address") or {}; return str(ad.get("pincode"))==str(action.get("pincode")) and ad.get("line1")==action.get("line1")
+    if a=="prepaid": return str(s.get("payment_mode","")).lower().startswith("prepaid")  # sandbox: PREPAID_PENDING + PAYMENT_LINK_SENT
+    if a=="rto": return "RTO" in str(s.get("status","")).upper()
+    if a=="opt_out": return s.get("opted_out") is True
+    return False
 
 # ---------- Outbox: single writer, dedupe, reconciliation ----------
 # No LLM writes: only a deterministic, customer-confirmed action (or STOP
@@ -447,23 +517,30 @@ class Outbox:
             result=(client or self.client).writeback(awb,action); e["result"]=result
             # Lost response after a successful write looks like failure: mark
             # unknown (not failed) and reconcile before any re-send.
-            e["status"]="sent" if result.get("ok") else ("unknown" if result.get("status",0) in (0,) or result.get("status",0)>=500 else "failed")
+            st=result.get("status",0)
+            e["status"]=("sent" if result.get("ok") else
+                         "failed" if (not st and result.get("reason")) or 400<=st<500 else "unknown")
             e["updated"]=datetime.now(timezone.utc).isoformat()
             receipt=self.ledger.append("write_attempt",awb,action["action"],key,proof["proof_hash"],e["status"])
             return {**result,"outbox_status":e["status"],"idempotency_key":key,
                     "proof_hash":proof["proof_hash"],"receipt_hash":receipt["receipt_hash"]}
+    def settle(self,key):
+        """One unknown/failed entry: read the shipment (TMS truth) first. If the
+        action is already applied, mark sent; otherwise resend with the SAME key."""
+        e=self.entries.get(key)
+        if not e or e["status"]=="sent": return {"key":key,"status":e and e["status"],"via":"noop"}
+        code,data=(e.get("client") or self.client).call("GET",f"/v1/shipments/{e['awb']}")
+        if code==200 and tms_applied(e["action"],data):
+            e["status"]="sent"; e["reconciled"]=True
+            self.ledger.append("write_reconciled",e["awb"],e["action"]["action"],key,e.get("proof_hash"),"sent")
+            return {"key":key,"status":"sent","via":"tms_read"}
+        if e["status"]=="failed" and isinstance(e.get("result"),dict) and 400<=e["result"].get("status",0)<500:
+            return {"key":key,"status":"failed","via":"rejected_4xx_not_resent"}
+        r=self.submit(e["awb"],e["action"],client=e.get("client"))
+        return {"key":key,"status":r.get("outbox_status"),"via":"resend_same_key"}
     def reconcile(self):
         """Unknown entries: read TMS truth first; re-send only with same key."""
-        out=[]
-        for e in list(self.entries.values()):
-            if e["status"] not in ("unknown","failed"): continue
-            code,data=(e.get("client") or self.client).call("GET",f"/v1/shipments/{e['awb']}")
-            blob=json.dumps(data) if code==200 else ""
-            if e["key"] in blob:
-                e["status"]="sent"; e["reconciled"]=True; out.append({"key":e["key"],"status":"sent","via":"tms_read"})
-            else:
-                r=self.submit(e["awb"],e["action"],client=e.get("client")); out.append({"key":e["key"],"status":r.get("outbox_status"),"via":"resend_same_key"})
-        return out
+        return [self.settle(e["key"]) for e in list(self.entries.values()) if e["status"] in ("unknown","failed")]
     def public(self): return [{k:v for k,v in e.items() if k not in ("action","client")}|{"action":e["action"].get("action")} for e in self.entries.values()]
 outbox=Outbox(ledger=LEDGER)
 
@@ -566,7 +643,18 @@ class H(BaseHTTPRequestHandler):
                 "masked_turns":[t["text"] for t in c.turns],
                 "outbound":c.outbound,"attempt_verified":c.attempt_verified,
                 "language":c.lang},proof=proof,client=client)
+            if r["writeback"].get("outbox_status")=="unknown":
+                # Lost response: settle before replying (read TMS truth, resend same key only if absent).
+                s=outbox.settle(r["writeback"]["idempotency_key"]); r["writeback"]["settle"]=s
+                r["writeback"]["outbox_status"]=s.get("status"); c.event("write_settled",s)
             c.event("writeback",{"status":r["writeback"].get("outbox_status"),"key":r["writeback"].get("idempotency_key")})
+            if r["writeback"].get("outbox_status")=="failed" and r["action"].get("action")!="opt_out":
+                # Never tell the customer "done" when the TMS rejected it.
+                m=MSG.get(c.lang,MSG["en"]); c.state="ops_handoff"
+                c.action={**r["action"],"write_failed":True,"tms_error":str(r["writeback"].get("response") or r["writeback"].get("reason"))[:160]}
+                r["reply"]=m["write_fail"]; r["state"]="ops_handoff"
+                if c.turns and c.turns[-1]["role"]=="agent": c.turns[-1]["text"]=r["reply"]
+                c.event("write_failed_customer_told",{})
         # Mandatory hook shape, plus richer fields for the ops console/demo.
         r["messages"]=[{"text":r["reply"]}] if r.get("reply") else []
         return r
@@ -594,6 +682,8 @@ class H(BaseHTTPRequestHandler):
                     meta={"reason_code":d.get("reason_code"),"brand":d.get("brand"),"awb":d.get("awb"),
                           "city":d.get("city"),"language":d.get("language")}
             c=Conv(meta); c.tms_client=client; CONVS[c.id]=c
+            pc=client or (tms if TMS_KEY else None)
+            if pc: c.pin_check=make_pin_check(pc)
             self.sendj({"conversation_id":c.id,"messages":[{"text":c.opening}] if c.opening else [],
                         "reply":c.opening,"opening_message":c.opening,
                         "state":c.state,"language":c.lang,"awb":c.meta.get("awb"),

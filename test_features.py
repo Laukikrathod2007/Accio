@@ -171,6 +171,54 @@ class Persistence(unittest.TestCase):
     def test_store_atomic(self):
         d = tempfile.mkdtemp(); st = Store(os.path.join(d, "s.json")); st.save({"x": 1}); self.assertEqual(st.load(), {"x": 1})
 
+class FakeClient:
+    """TMS double: scripted write results + a shipment record we control."""
+    def __init__(self, results, shipment=None, serviceable=True):
+        self.results = list(results); self.shipment = shipment or {}; self.serviceable = serviceable; self.writes = []
+    def writeback(self, awb, action):
+        self.writes.append(app.TMSClient.idem_key(awb, action)); return self.results.pop(0)
+    def call(self, method, path, body=None, idem=None, retries=4):
+        if path.startswith("/v1/pincodes/"): return 200, {"valid": True, "serviceable": self.serviceable}
+        if path.startswith("/v1/shipments/"): return 200, self.shipment
+        return 404, {}
+
+class LostResponseAndRejections(unittest.TestCase):
+    def run_conv(self, client, msgs, **kw):
+        c = conv(live=True, awb=f"AWB{id(client)}", **kw); c.tms_client = client
+        r = None
+        for t in msgs: r = app.H.eval_message(None, c, t)
+        return c, r
+    def test_lost_response_but_applied_is_not_resent(self):
+        d = app.reattempt_date(1)
+        cl = FakeClient([{"ok": False, "status": 0}], shipment={"next_attempt": {"date": d, "slot": "morning"}})
+        c, r = self.run_conv(cl, ["kal subah", "haan"])
+        self.assertEqual(r["writeback"]["outbox_status"], "sent"); self.assertEqual(len(cl.writes), 1)
+        self.assertEqual(r["writeback"]["settle"]["via"], "tms_read"); self.assertEqual(r["state"], "resolved")
+    def test_lost_response_not_applied_resends_same_key(self):
+        cl = FakeClient([{"ok": False, "status": 503}, {"ok": True, "status": 200}], shipment={"next_attempt": None})
+        c, r = self.run_conv(cl, ["kal subah", "haan"])
+        self.assertEqual(r["writeback"]["outbox_status"], "sent"); self.assertEqual(len(cl.writes), 2)
+        self.assertEqual(cl.writes[0], cl.writes[1])  # same Idempotency-Key
+    def test_rejected_write_is_not_reported_as_done(self):
+        cl = FakeClient([{"ok": False, "status": 422, "response": {"error": {"code": "BAD_DATE"}}}])
+        c, r = self.run_conv(cl, ["kal subah", "haan"])
+        self.assertEqual(r["state"], "ops_handoff"); self.assertEqual(r["messages"][0]["text"], app.MSG["hinglish"]["write_fail"])
+        self.assertNotIn("Ho gaya", c.turns[-1]["text"]); self.assertTrue(c.action["write_failed"])
+    def test_unserviceable_pincode_rejected_before_confirm(self):
+        cl = FakeClient([], serviceable=False)
+        c = conv(live=True, awb="AWBPIN", language="en", reason_code="ADDRESS_ISSUE"); c.tms_client = cl; c.pin_check = app.make_pin_check(cl)
+        r = app.H.eval_message(None, c, "The address is wrong. It is B-17, Green Park Extension, near SBI ATM, pincode 999999")
+        self.assertEqual(r["state"], "awaiting_pincode"); self.assertIn("999999", r["messages"][0]["text"]); self.assertIsNone(c.pending)
+        cl.serviceable = True; r = app.H.eval_message(None, c, "400021")
+        self.assertEqual(r["state"], "awaiting_confirmation"); self.assertEqual(c.pending["pincode"], "400021")
+    def test_ist_dates_and_window(self):
+        import datetime as dt
+        for start in range(7):
+            base = dt.date(2026, 12, 21) + dt.timedelta(days=start)
+            for off in range(4):
+                d = dt.date.fromisoformat(app.reattempt_date(off, base))
+                self.assertNotEqual(d.weekday(), 6); self.assertTrue(0 <= (d - base).days <= 3, (base, off, d))
+
 class HTTPLayer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -451,8 +451,13 @@ class _ChaosTMS:
         return {"ok": True, "status": 200, "idempotency_key": key}
 
     def call(self, method, path, body=None, idem=None, retries=4):
-        # TMS read-back: truth includes landed idempotency keys.
-        return 200, {"applied_idempotency_keys": list(self.effective)}
+        # TMS read-back, shaped like the real sandbox GET /v1/shipments/{awb}:
+        # truth is the shipment state (next_attempt etc.), not echoed keys.
+        ship = {"status": "NDR", "next_attempt": None, "opted_out": False}
+        for a in self.effective.values():
+            if a.get("action") == "reattempt":
+                ship.update(status="REATTEMPT_SCHEDULED", next_attempt={"date": a.get("date"), "slot": a.get("slot")})
+        return 200, ship
 
 
 def run_chaos(scenario):
