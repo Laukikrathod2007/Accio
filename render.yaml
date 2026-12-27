@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: python3 app.py
+    healthCheckPath: /health
+    envVars:
+      - key: EVAL_HOOKS
+        value: "1"
+      - key: AUTONOMY_MODE
+        value: autonomous
+      - key: PYTHON_VERSION
+        value: "3.12.3"

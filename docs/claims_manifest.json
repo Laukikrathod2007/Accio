@@ -1,0 +1,96 @@
+{
+  "generated_from": "data/sample_conversations.jsonl recomputed at generation time; commit-stamped by CI",
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "Gold-action accuracy 300/300 (100.0%), 95% Wilson CI 0.9874-1.0",
+      "label": "templated",
+      "n": 300,
+      "evidence": "eval_harness.py; redteam.ablation_report",
+      "verify": "python3 eval_harness.py",
+      "not_claimed": "production accuracy on unseen phrasing"
+    },
+    {
+      "id": "C2",
+      "claim": "False writes 0 on sample; zero in every language/reason/action slice",
+      "label": "templated",
+      "n": 300,
+      "evidence": "redteam.worst_slice_gates",
+      "verify": "python3 make_redteam_report.py",
+      "not_claimed": "zero false writes in production"
+    },
+    {
+      "id": "C3",
+      "claim": "Beats best dumb baseline by 59.0pp on sample (keyword-no-confirm 41.0% with 4 false writes)",
+      "label": "templated",
+      "n": 300,
+      "evidence": "docs/ABLATION.md",
+      "verify": "python3 make_redteam_report.py",
+      "not_claimed": "lift vs ClickPost/Shiprocket incumbent flow"
+    },
+    {
+      "id": "C4",
+      "claim": "TMS write-back idempotent: same key twice = one timeline entry; 4/4 eval-hook scenarios timeline-confirmed in sandbox 26 Dec 2026",
+      "label": "proven",
+      "n": 4,
+      "evidence": "docs/SUBMISSION.md (live sandbox run)",
+      "verify": "re-run eval hooks against own tenant key",
+      "not_claimed": "real carrier honours writes / OFD scan follows"
+    },
+    {
+      "id": "C5",
+      "claim": "No LLM in write path; only customer-confirmed structured action (or STOP) can write",
+      "label": "proven",
+      "n": null,
+      "evidence": "app.py outbox gate; overlay.make_proof; test_overlay.py",
+      "verify": "python3 -m unittest",
+      "not_claimed": "free-text understanding beyond rule coverage"
+    },
+    {
+      "id": "C6",
+      "claim": "Proof bundle + hash-chained ledger tamper-evident; standalone verifier needs no server",
+      "label": "proven",
+      "n": null,
+      "evidence": "overlay.py; verify_ledger.py; test_redteam.py",
+      "verify": "python3 verify_ledger.py <ledger.json>",
+      "not_claimed": "ledger proves carrier applied the write"
+    },
+    {
+      "id": "C7",
+      "claim": "Cost/rescued Rs18.75 at default human-COGS assumptions, OVER Rs10 finance line",
+      "label": "assumption",
+      "n": null,
+      "evidence": "docs/COMMERCIAL_SHEET.md; fde.py",
+      "verify": "GET /api/commercial",
+      "not_claimed": "measured unit economics"
+    },
+    {
+      "id": "C8",
+      "claim": "RTO 31% -> <24%, re-attempt success >70% in 4 weeks",
+      "label": "unproven",
+      "n": 0,
+      "evidence": "client brief success target [BRIEF], not a result",
+      "verify": "needs pilot: shadow -> holdout vs incumbent",
+      "not_claimed": "any of it yet - this is the pilot question"
+    },
+    {
+      "id": "C9",
+      "claim": "Worst gated slice: language_x_action=en|no_promise CI lower 0.2065",
+      "label": "templated",
+      "n": 1,
+      "evidence": "docs/WORST_SLICE_GATES.md",
+      "verify": "python3 make_redteam_report.py",
+      "not_claimed": "per-language production parity"
+    },
+    {
+      "id": "C10",
+      "claim": "77 unit tests pass",
+      "label": "proven",
+      "n": 77,
+      "evidence": "test_*.py",
+      "verify": "python3 -m unittest",
+      "not_claimed": "tests cover live WhatsApp/carrier"
+    }
+  ],
+  "rule": "any number said in walkthrough/blog must appear here with its label; unproven stays unproven"
+}

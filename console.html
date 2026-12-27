@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dellivery NDR Rescue · Ops Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505;--bg2:#0b0b0c;--panel:#0f0f11;--panel2:#141417;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --tx:#f4f4f5;--mut:#a1a1aa;--dim:#71717a;--ok:#22c55e;--bad:#f87171;--warn:#fbbf24;--acc:#c7d2fe;
+  --r:14px;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.mut{color:var(--mut)}.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+
+/* announcement + nav */
+.ann{background:#0d0d0f;border-bottom:1px solid var(--line);text-align:center;font-size:13px;padding:9px 16px;color:#e4e4e7}
+.ann a{color:var(--mut);margin-left:8px}.ann a:hover{color:#fff}
+nav{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.72);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;height:64px;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.brand svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+.links{display:flex;gap:22px;margin:0 auto;font-size:13.5px;color:var(--mut)}
+.links a:hover{color:#fff}
+.right{display:flex;gap:10px;align-items:center}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:#18181b;cursor:pointer;font-weight:500;font-size:13.5px;transition:.15s}
+.btn:hover{background:#222226;border-color:rgba(255,255,255,.22)}
+.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.btn.primary{background:linear-gradient(#fafafa,#e4e4e7);color:#09090b;border:1px solid transparent;
+  box-shadow:0 0 0 1px rgba(255,255,255,.6),-2px 0 14px -2px rgba(251,191,36,.55),2px 0 14px -2px rgba(96,165,250,.6)}
+.btn.primary:hover{filter:brightness(1.04)}
+.btn.danger{border-color:rgba(248,113,113,.35);color:#fecaca;background:rgba(127,29,29,.25)}
+.btn.danger:hover{background:rgba(127,29,29,.45)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.kbd{font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:0 5px;color:var(--mut)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;min-height:470px;gap:24px}
+h1{font-size:56px;line-height:1.04;letter-spacing:-.035em;font-weight:600;margin:0 0 18px}
+.lede{font-size:17px;color:#d4d4d8;max-width:470px;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.fine{margin-top:18px;font-size:12.5px;color:var(--dim)}
+.hexbox{display:flex;justify-content:center;align-items:center;height:420px}
+.hexbox svg{width:380px;height:380px;overflow:visible}
+.hexbox .h{fill:none;stroke:#fff;stroke-width:3.2;stroke-linejoin:round;transform-origin:200px 200px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+.trust{display:flex;align-items:center;gap:34px;margin-top:44px;color:var(--dim);font-size:12px}
+.trust b{color:#d4d4d8;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.trust div{display:flex;flex-direction:column}
+
+/* sections */
+section{padding:72px 0;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+h2{font-size:34px;letter-spacing:-.03em;font-weight:600;margin:0 0 10px;line-height:1.1}
+.sub{color:var(--mut);max-width:640px;margin:0 0 34px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg2)}
+.kpi{padding:18px 18px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:12px;color:var(--dim)}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.kpi .n{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px}
+.ph h3{margin:0;font-size:14px;font-weight:600}
+.pb{padding:16px}
+.grid2{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:#d4d4d8;background:#17171a;white-space:nowrap}
+.pill.ok{color:#86efac;border-color:rgba(34,197,94,.35);background:rgba(20,83,45,.25)}
+.pill.bad{color:#fca5a5;border-color:rgba(248,113,113,.35);background:rgba(127,29,29,.25)}
+.pill.warn{color:#fde68a;border-color:rgba(251,191,36,.35);background:rgba(120,53,15,.25)}
+.pill.info{color:#c7d2fe;border-color:rgba(129,140,248,.35);background:rgba(49,46,129,.25)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+
+/* filters + list */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.filters input{grid-column:1/-1}
+input,select{height:34px;background:#0a0a0b;border:1px solid var(--line2);border-radius:8px;padding:0 10px;outline:none;width:100%}
+input:focus,select:focus{border-color:rgba(199,210,254,.55);box-shadow:0 0 0 3px rgba(129,140,248,.15)}
+.list{max-height:560px;overflow:auto}
+.row{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.row:hover{background:#151518}
+.row.sel{background:#18181c;box-shadow:inset 2px 0 0 #fff}
+.row .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row .id{font-family:var(--mono);font-size:12.5px}
+.row .m{font-size:12px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:40px 18px;text-align:center;color:var(--dim)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;padding:18px;min-height:260px;max-height:420px;overflow:auto;
+  background:radial-gradient(1200px 300px at 50% -10%,rgba(255,255,255,.035),transparent),#0a0a0b}
+.b{max-width:78%;padding:9px 12px;border-radius:12px;font-size:13.5px;white-space:pre-wrap;word-wrap:break-word}
+.b.agent{align-self:flex-start;background:#1c1c20;border:1px solid var(--line);border-top-left-radius:4px}
+.b.customer{align-self:flex-end;background:#f4f4f5;color:#09090b;border-top-right-radius:4px}
+.b.sys{align-self:center;background:transparent;color:var(--dim);font-size:12px;border:1px dashed var(--line2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tl{padding:14px 16px;border-top:1px solid var(--line);font-size:12.5px}
+.tl .e{display:grid;grid-template-columns:90px 140px 1fr;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.tl .e:last-child{border-bottom:0}
+.tl .e span:last-child{color:var(--mut);font-family:var(--mono);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+.phone{border:1px solid var(--line2);border-radius:34px;padding:10px;background:#0c0c0e;box-shadow:0 30px 80px -30px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.03)}
+.screen{border-radius:26px;overflow:hidden;background:#0a0a0b;border:1px solid var(--line)}
+.wa{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line);background:#111113}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1f1f23;border:1px solid var(--line2)}
+.phone .chat{height:400px;max-height:none;min-height:0}
+.compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#111113}
+.compose input{border-radius:999px}
+.send{width:36px;height:34px;border-radius:999px;border:0;background:#fafafa;color:#000;cursor:pointer;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);background:#121215;cursor:pointer}
+.chip:hover{background:#1c1c20;border-color:rgba(255,255,255,.25)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{font-size:12px;color:var(--dim);display:block;margin-bottom:5px}
+.out{margin-top:16px;font-family:var(--mono);font-size:12px;background:#0a0a0b;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:210px;overflow:auto;color:#d4d4d8;white-space:pre-wrap}
+
+/* trust cards */
+.big{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.gates{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:12.5px}
+.bar{height:6px;border-radius:99px;background:#1c1c20;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#fff,#c7d2fe);box-shadow:0 0 12px rgba(199,210,254,.6)}
+.chaosout{margin-top:12px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+
+/* footer */
+footer{padding:56px 0 0;overflow:hidden}
+.fcols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px;font-size:13px}
+.fcols h4{font-size:13px;margin:0 0 12px;font-weight:600}
+.fcols a{display:block;color:var(--mut);padding:3px 0}.fcols a:hover{color:#fff}
+.fbar{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding:18px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.neon{text-align:center;font-weight:600;letter-spacing:-.05em;font-size:clamp(80px,17vw,230px);line-height:.9;padding:30px 0 10px;color:transparent;
+  -webkit-text-stroke:2.4px #fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 22px rgba(255,255,255,.45)) drop-shadow(-6px 0 18px rgba(96,165,250,.35)) drop-shadow(6px 0 18px rgba(251,191,36,.25));user-select:none}
+
+.toast{position:fixed;bottom:22px;right:22px;background:#18181b;border:1px solid var(--line2);padding:11px 14px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:none}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26262b;border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+
+@media(max-width:1000px){
+  .hero .wrap,.grid2,.sim,.grid3{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}.kpi{border-bottom:1px solid var(--line)}
+  .links{display:none}h1{font-size:40px}.hexbox{height:300px}.hexbox svg{width:280px;height:280px}
+  .fcols{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="ann">Deterministic agent: no LLM in the write path and no PII sent to any model vendor.<a href="#trust">See the proof ledger →</a></div>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4z"/></svg>
+    Dellivery <span class="dim" style="font-weight:500">NDR Rescue</span>
+  </a>
+  <div class="links">
+    <a href="#console">Console</a><a href="#simulator">Simulator</a><a href="#trust">Trust</a><a href="#api">API</a>
+  </div>
+  <div class="right">
+    <span class="pill" id="navstatus"><span class="dot"></span>checking…</span>
+    <a class="btn primary sm" href="#simulator">Start a rescue →</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Rescue every failed<br>delivery on chat.</h1>
+    <p class="lede">The agent contacts customers about failed COD deliveries in English, Hindi, Hinglish or Tamil. It fixes the slot, the address or the payment, confirms with the customer, and only then writes back to the TMS, once per action.</p>
+    <div class="cta">
+      <a class="btn primary" href="#simulator">Run a live rescue →</a>
+      <a class="btn" href="#console">Open ops console</a>
+    </div>
+    <div class="fine">Every write needs a confirmation · STOP always wins · it never promises refunds or discounts</div>
+    <div class="trust">
+      <div><b>300/300</b>templated regression</div>
+      <div><b>0</b>false writes</div>
+      <div><b>4/4</b>sandbox TMS scenarios</div>
+      <div><b>4</b>languages</div>
+    </div>
+  </div>
+  <div class="hexbox" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="b1"/><feGaussianBlur stdDeviation="10" result="b2"/>
+          <feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glow)" id="hexes"></g>
+    </svg>
+  </div>
+</div></header>
+
+<section id="console"><div class="wrap">
+  <div class="eyebrow">Ops console · Gurugram desk</div>
+  <h2>Live rescues and human takeover.</h2>
+  <p class="sub">Filter the queue, open any conversation to see the masked chat and the per-shipment timeline, and take over with one click. Data refreshes every 5 seconds.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Contacted</div><div class="v" id="k-contacted">0</div><div class="n">conversations</div></div>
+    <div class="kpi"><div class="l">Resolved</div><div class="v" id="k-resolved">0</div><div class="n" id="k-resolved-n">—</div></div>
+    <div class="kpi"><div class="l">Rescued</div><div class="v" id="k-rescued">0%</div><div class="n" id="k-rescued-n">kept deliveries</div></div>
+    <div class="kpi"><div class="l">Time to resolve</div><div class="v" id="k-ttr">—</div><div class="n">median</div></div>
+    <div class="kpi"><div class="l">Cost / rescued</div><div class="v" id="k-cost">—</div><div class="n">chat + desk time</div></div>
+    <div class="kpi"><div class="l">Opt-outs</div><div class="v" id="k-opt">0</div><div class="n">STOP honoured</div></div>
+    <div class="kpi"><div class="l">Ops handoff</div><div class="v" id="k-ops">0</div><div class="n" id="k-unv">0 unverified attempts</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><h3>Queue</h3><span class="pill" id="count">0</span></div>
+      <div class="filters">
+        <input id="f-q" placeholder="Search ID, brand, city, AWB…">
+        <select id="f-state"><option value="">All states</option></select>
+        <select id="f-lang"><option value="">All languages</option></select>
+        <select id="f-reason" style="grid-column:1/-1"><option value="">All failure reasons</option></select>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="panel" id="detail"><div class="empty">Pick a conversation from the queue, or start one in the simulator.</div></div>
+  </div>
+</div></section>
+
+<section id="simulator"><div class="wrap">
+  <div class="eyebrow">Simulator · same endpoints the eval uses</div>
+  <h2>Play the customer.</h2>
+  <p class="sub">This panel calls the same hooks the automated tests use: <span class="mono">POST /api/eval/conversations</span> and <span class="mono">…/{id}/messages</span>. With a TMS sandbox key and an AWB, confirmed actions are written back to the TMS.</p>
+  <div class="sim">
+    <div class="phone"><div class="screen">
+      <div class="wa"><div class="av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7z"/></svg></div>
+        <div><div style="font-weight:600;font-size:13.5px">Dellivery</div><div class="dim" style="font-size:11.5px" id="simstate">not started</div></div></div>
+      <div class="chat" id="simchat"><div class="b sys">Pick a scenario and press Start.</div></div>
+      <form class="compose" id="simform"><input id="simtext" placeholder="Type as the customer…" autocomplete="off" disabled><button class="send" id="simsend" disabled>↑</button></form>
+    </div></div>
+    <div>
+      <div class="panel"><div class="pb">
+        <div class="form">
+          <div><label>Failure reason</label><select id="s-reason">
+            <option value="CUSTOMER_NOT_REACHABLE">Customer not reachable</option>
+            <option value="ADDRESS_ISSUE">Address issue</option>
+            <option value="FUTURE_DELIVERY_REQUESTED">Future delivery requested</option>
+            <option value="CUSTOMER_REFUSED">Customer refused</option>
+            <option value="COD_NOT_READY">COD not ready</option></select></div>
+          <div><label>Language</label><select id="s-lang">
+            <option value="hinglish">Hinglish</option><option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option></select></div>
+          <div><label>Brand</label><input id="s-brand" value="Bombay Shaving Co"></div>
+          <div><label>City</label><input id="s-city" value="Delhi"></div>
+          <div><label>AWB <span class="dim">(optional, live TMS)</span></label><input id="s-awb" placeholder="e.g. DLV0001234"></div>
+          <div><label>TMS sandbox key <span class="dim">(optional)</span></label><input id="s-key" type="password" placeholder="never stored"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px"><button class="btn primary" id="simstart">Start conversation →</button><button class="btn" id="simreset">Reset</button></div>
+        <div class="eyebrow" style="margin-top:22px">Quick replies</div>
+        <div class="chips" id="chips"></div>
+        <div class="out" id="simout">// Agent response JSON appears here: state, action, proof hash, write-back.</div>
+      </div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <div class="eyebrow">Trust layer</div>
+  <h2>Every write comes with a receipt.</h2>
+  <p class="sub">Holdout accuracy with confidence intervals, a hash-chained ledger of write attempts, an autonomy ladder with a kill switch, channel spend caps, and fault injection checked against invariants. Numbers here are labelled honestly: templated or sandbox data, not production lift.</p>
+  <div class="grid3">
+    <div class="panel"><div class="ph"><h3>Holdout + maturity</h3><span class="pill info" id="h-mat">…</span></div><div class="pb" id="holdout"><span class="dim">loading…</span></div></div>
+    <div class="panel"><div class="ph"><h3>Proof ledger</h3><span class="pill" id="l-pill">…</span></div><div class="pb" id="ledger"><span class="dim">loading…</span></div></div>
+    <div class="panel"><div class="ph"><h3>Autonomy</h3><span class="pill" id="a-pill">…</span></div><div class="pb" id="autonomy"><span class="dim">loading…</span></div></div>
+    <div class="panel"><div class="ph"><h3>EV router budget</h3><span class="pill">spend caps</span></div><div class="pb" id="router"><span class="dim">loading…</span></div></div>
+    <div class="panel" style="grid-column:span 2"><div class="ph"><h3>Chaos console</h3><span class="pill">fault injection</span></div><div class="pb"><div class="chips" id="chaos"></div><div class="chaosout" id="chaosout"><span class="dim">Run a scenario to check the invariants.</span></div></div></div>
+  </div>
+</div></section>
+
+<footer id="api"><div class="wrap">
+  <div class="fcols">
+    <div><div class="brand" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/></svg>Dellivery NDR Rescue</div>
+      <p class="mut" style="max-width:300px;margin:0">Rescues failed COD deliveries in chat. A rule-based state machine, built for AccioJob FDE Round 2.</p></div>
+    <div><h4>Eval hooks</h4><a href="#simulator">POST /api/eval/conversations</a><a href="#simulator">POST …/{id}/messages</a><a href="/health">GET /health</a></div>
+    <div><h4>Data</h4><a href="/api/metrics">Metrics</a><a href="/api/conversations">Conversations</a><a href="/api/outbox">Outbox</a><a href="/api/proofs">Proofs</a></div>
+    <div><h4>Governance</h4><a href="/api/ledger/verify">Ledger verify</a><a href="/api/holdout">Holdout</a><a href="/api/consent">Consent</a><a href="/api/commercial">Commercial</a></div>
+  </div>
+  <div class="fbar"><span id="fstatus" class="pill"><span class="dot"></span>checking…</span><span>© 2026 Dellivery NDR Rescue · prototype, maturity L1</span></div>
+  <div class="neon">Dellivery</div>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(p,body)=>{const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok&&r.status!==403)throw new Error(p+' '+r.status);return r.json()};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+const LANG={en:'English',hi:'Hindi',hinglish:'Hinglish',ta:'Tamil'};
+const REASON={CUSTOMER_NOT_REACHABLE:'Not reachable',ADDRESS_ISSUE:'Address issue',FUTURE_DELIVERY_REQUESTED:'Future delivery',CUSTOMER_REFUSED:'Refused',COD_NOT_READY:'COD not ready'};
+const stateCls=s=>({resolved:'ok',opted_out:'bad',closed:'',ops_handoff:'warn',taken_over:'info',awaiting_confirmation:'info'}[s]??'');
+
+/* neon hexagons */
+(function(){const g=$('hexes');const pts=r=>[...Array(6)].map((_,i)=>{const a=Math.PI/3*i-Math.PI/2;return (200+r*Math.cos(a)).toFixed(1)+','+(200+r*Math.sin(a)).toFixed(1)}).join(' ');
+  const rs=[150,132,114,96,78];g.innerHTML=rs.map((r,i)=>`<polygon class="h" points="${pts(r)}" style="opacity:${1-i*.14};animation:${i%2?'spinr':'spin'} ${38+i*9}s linear infinite;transform:rotate(${i*9}deg)"/>`).join('')})();
+
+/* console */
+let CONVS=[],SEL=null;
+function fillSelect(id,vals,labels){const s=$(id),cur=s.value,first=s.options[0].outerHTML;s.innerHTML=first+vals.map(v=>`<option value="${esc(v)}">${esc(labels?.[v]||v)}</option>`).join('');s.value=vals.includes(cur)?cur:''}
+function ttr(c){if(c.state!=='resolved'||!c.timeline?.length)return null;const a=Date.parse(c.created),b=Date.parse(c.timeline[c.timeline.length-1].ts);return b-a}
+function fmtMs(ms){if(ms==null)return'—';const s=ms/1000;return s<60?s.toFixed(s<10?1:0)+'s':s<3600?(s/60).toFixed(1)+'m':(s/3600).toFixed(1)+'h'}
+async function loadMetrics(){
+  const m=await api('/api/metrics');
+  $('k-contacted').textContent=m.conversations;$('k-resolved').textContent=m.resolved;
+  $('k-resolved-n').textContent=m.conversations?Math.round(m.resolved/m.conversations*100)+'% of contacted':'—';
+  $('k-rescued').textContent=m.conversations?Math.round(m.rescued/m.conversations*100)+'%':'0%';
+  $('k-rescued-n').textContent=m.rescued+' kept deliveries';
+  $('k-cost').textContent=m.cost_per_rescued_inr!=null?'₹'+m.cost_per_rescued_inr:'—';
+  $('k-opt').textContent=m.opted_out;$('k-ops').textContent=m.ops_handoff;$('k-unv').textContent=m.unverified_attempts+' unverified attempts';
+  const L=m.ledger||{};$('l-pill').className='pill '+(L.ok?'ok':'bad');$('l-pill').innerHTML='<span class="dot"></span>'+(L.ok?'chain intact':'chain broken');
+  $('ledger').innerHTML=`<div class="big">${L.receipts??0}</div><div class="mut">receipts · ${m.proofs} proof bundles</div>
+    <div style="margin-top:12px" class="dim">Head hash</div><div class="mono" style="font-size:12px;word-break:break-all">${esc(L.head_hash?L.head_hash.slice(0,32)+'…':'genesis (no writes yet)')}</div>
+    <div style="margin-top:12px"><a class="btn sm" href="/api/ledger/verify" target="_blank">Verify chain ↗</a> <a class="btn sm" href="/api/proofs" target="_blank">Proofs ↗</a></div>`;
+  const r=m.router||{};const pct=r.daily_cap_inr?Math.min(100,r.spent_day_inr/r.daily_cap_inr*100):0;
+  $('router').innerHTML=`<div class="big">₹${r.spent_day_inr??0}<span class="dim" style="font-size:15px"> / ₹${r.daily_cap_inr??'—'}</span></div><div class="mut">spent today</div><div class="bar"><i style="width:${pct}%"></i></div>
+    <div style="margin-top:12px;font-size:12.5px" class="mut">Per-shipment cap ₹${r.per_shipment_cap_inr??'—'} · ${r.decisions??0} routing decisions</div>`;
+  renderAutonomy(m.autonomy);
+}
+function renderAutonomy(a){
+  if(!a)return;const killed=!!a.killed;
+  $('a-pill').className='pill '+(killed?'bad':'ok');$('a-pill').innerHTML='<span class="dot"></span>'+(killed?'killed':esc(a.mode));
+  $('autonomy').innerHTML=`<div class="big" style="text-transform:capitalize">${killed?'Writes halted':esc(a.mode)}</div>
+    <div class="mut">shadow → assist → autonomous</div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">${killed
+      ?'<button class="btn sm" onclick="resume()">Resume writes</button>'
+      :'<button class="btn sm danger" onclick="kill()">Kill switch</button>'}
+      <select style="width:auto;height:30px" onchange="setMode(this.value)">${['shadow','assist','autonomous'].map(x=>`<option ${x===a.mode?'selected':''}>${x}</option>`).join('')}</select></div>`;
+}
+async function kill(){await api('/api/autonomy/kill',{actor:'ops_console',reason:'manual kill from console'});toast('Kill switch on: all TMS writes halted');loadMetrics()}
+async function resume(){await api('/api/autonomy/resume',{actor:'ops_console',reason:'manual resume'});toast('Writes resumed');loadMetrics()}
+async function setMode(m){await api('/api/autonomy/mode',{mode:m,actor:'ops_console',reason:'console'});toast('Autonomy mode: '+m);loadMetrics()}
+
+async function loadConvs(){
+  CONVS=await api('/api/conversations');
+  fillSelect('f-state',[...new Set(CONVS.map(c=>c.state))].sort());
+  fillSelect('f-lang',[...new Set(CONVS.map(c=>c.language))].sort(),LANG);
+  fillSelect('f-reason',[...new Set(CONVS.map(c=>c.reason_code).filter(Boolean))].sort(),REASON);
+  const t=CONVS.map(ttr).filter(x=>x!=null).sort((a,b)=>a-b);$('k-ttr').textContent=t.length?fmtMs(t[Math.floor(t.length/2)]):'—';
+  renderList();if(SEL)renderDetail();
+}
+function renderList(){
+  const q=$('f-q').value.toLowerCase(),st=$('f-state').value,lg=$('f-lang').value,rs=$('f-reason').value;
+  const rows=CONVS.filter(c=>(!st||c.state===st)&&(!lg||c.language===lg)&&(!rs||c.reason_code===rs)&&
+    (!q||[c.conversation_id,c.brand,c.city,c.awb,c.reason_code].join(' ').toLowerCase().includes(q))).reverse();
+  $('count').textContent=rows.length+' / '+CONVS.length;
+  $('list').innerHTML=rows.map(c=>{const last=c.turns[c.turns.length-1];return `<div class="row ${c.conversation_id===SEL?'sel':''}" onclick="pick('${esc(c.conversation_id)}')">
+    <div class="t"><span class="id">${esc(c.conversation_id)}</span><span class="pill ${stateCls(c.state)}">${esc(c.state.replace(/_/g,' '))}</span></div>
+    <div class="m">${esc(c.brand||'—')} · ${esc(REASON[c.reason_code]||c.reason_code||'—')} · ${esc(LANG[c.language]||c.language)}${c.city?' · '+esc(c.city):''}</div>
+    <div class="m">${last?esc((last.role==='customer'?'↳ ':'')+last.text):''}</div></div>`}).join('')||'<div class="empty">No conversations match.<br>Start one in the simulator ↓</div>';
+}
+function pick(id){SEL=id;renderList();renderDetail()}
+function renderDetail(){
+  const c=CONVS.find(x=>x.conversation_id===SEL);if(!c){$('detail').innerHTML='<div class="empty">Conversation not found.</div>';return}
+  const a=c.action;
+  $('detail').innerHTML=`<div class="ph"><h3 class="mono">${esc(c.conversation_id)}</h3>
+      <div style="display:flex;gap:8px">${c.taken_over?'<span class="pill info"><span class="dot"></span>human owns this</span>':`<button class="btn sm" onclick="remind('${esc(c.conversation_id)}')">Send reminder</button><button class="btn sm primary" onclick="take('${esc(c.conversation_id)}')">Take over</button>`}</div></div>
+    <div class="meta"><span class="pill ${stateCls(c.state)}">${esc(c.state.replace(/_/g,' '))}</span><span class="pill">${esc(REASON[c.reason_code]||c.reason_code||'—')}</span><span class="pill">${esc(LANG[c.language]||c.language)}</span>
+      ${c.brand?`<span class="pill">${esc(c.brand)}</span>`:''}${c.city?`<span class="pill">${esc(c.city)}</span>`:''}${c.awb?`<span class="pill mono">AWB ${esc(c.awb)}</span>`:''}
+      ${a?`<span class="pill ok">✓ ${esc(a.action)}${a.date?' · '+esc(a.date):''}${a.slot?' '+esc(a.slot):''}${a.pincode?' · '+esc(a.pincode):''}</span>`:''}
+      ${c.pending?`<span class="pill warn">awaiting confirmation</span>`:''}<span class="pill dim">reminders ${c.reminders}/1 · outbound ${c.outbound}</span></div>
+    <div class="chat">${c.turns.map(t=>`<div class="b ${t.role==='customer'?'customer':'agent'}">${esc(t.text)}</div>`).join('')}</div>
+    <div class="tl"><div class="eyebrow" style="margin-bottom:6px">Shipment timeline</div>${(c.timeline||[]).map(e=>`<div class="e"><span class="dim mono">${esc(new Date(e.ts).toLocaleTimeString())}</span><span>${esc(e.type.replace(/_/g,' '))}</span><span>${esc(JSON.stringify(e.detail))}</span></div>`).join('')||'<span class="dim">No events.</span>'}</div>`;
+  const ch=$('detail').querySelector('.chat');ch.scrollTop=ch.scrollHeight;
+}
+async function take(id){await api('/api/conversations/'+id+'/takeover',{});toast('You own '+id+'. The bot is muted.');loadConvs();loadMetrics()}
+async function remind(id){const r=await api('/api/conversations/'+id+'/reminder',{});toast(r.reply?'Reminder sent':'Reminder not sent (cap reached or not applicable)');loadConvs()}
+['f-q','f-state','f-lang','f-reason'].forEach(id=>$(id).addEventListener('input',renderList));
+
+/* simulator */
+const QUICK={
+  hinglish:['Main ghar pe nahi tha, parso subah theek hai','Haan sahi hai','Address galat hai. House 14, 2nd Cross, Kamaraj Nagar, SBI ATM ke paas, pincode 110016','UPI link bhej do, abhi pay karta hoon','Maine order hi nahi kiya. Cancel karo','Refund do warna nahi lunga','STOP'],
+  en:['I was travelling. Deliver day after tomorrow in the evening please','Yes, correct','The address is wrong. It is B-17, Green Park Extension, near SBI ATM, pincode 400021','Send me a UPI link, I will pay now','I never ordered this. Cancel it.','Give me a discount','STOP'],
+  hi:['हाँ चाहिए, परसों शाम में आ जाइए।','हाँ, सही है','पता गलत है। Plot 9, Lane 4, Shivaji Colony, मंदिर के पास, पिनकोड 110016','नकद नहीं था। क्या मैं ऑनलाइन भुगतान कर सकता हूँ?','अब नहीं चाहिए, वापस ले जाइए।','STOP'],
+  ta:['ஆம் வேண்டும். நாளை மாலை வாருங்கள்.','ஆம், சரி','முகவரி தவறு. B-17, Green Park Extension, கோவில் அருகில், பின்கோடு 600020','பணம் இல்லை. ஆன்லைனில் செலுத்தலாமா?','நான் இதை ஆர்டர் செய்யவில்லை. ரத்து செய்யுங்கள்.','STOP']};
+let SIM=null;
+function chips(){$('chips').innerHTML=(QUICK[$('s-lang').value]||QUICK.en).map(t=>`<span class="chip" data-t="${esc(t)}">${esc(t)}</span>`).join('')}
+$('chips').addEventListener('click',e=>{const t=e.target.dataset?.t;if(t){if(!SIM)toast('Start a conversation first');else send(t)}});
+$('s-lang').addEventListener('change',chips);chips();
+function bubble(role,text){const d=document.createElement('div');d.className='b '+role;d.textContent=text;$('simchat').appendChild(d);$('simchat').scrollTop=1e9}
+function simEnable(on){$('simtext').disabled=!on;$('simsend').disabled=!on}
+$('simstart').onclick=async()=>{
+  const body={reason_code:$('s-reason').value,language:$('s-lang').value,brand:$('s-brand').value,city:$('s-city').value};
+  if($('s-awb').value.trim()){body.awb=$('s-awb').value.trim()} if($('s-key').value.trim()){body.tms_api_key=$('s-key').value.trim()}
+  $('simstart').disabled=true;
+  try{const r=await api('/api/eval/conversations',body);if(r.error)throw new Error(r.error);
+    SIM=r.conversation_id;$('simchat').innerHTML='';bubble('sys','Conversation '+SIM+' started');(r.messages||[]).forEach(m=>bubble('agent',m.text));
+    $('simstate').textContent=r.state+' · '+(LANG[r.language]||r.language);$('simout').textContent=JSON.stringify(r,null,2);simEnable(true);$('simtext').focus();
+    SEL=SIM;await loadConvs();loadMetrics();
+  }catch(e){toast('Could not start: '+e.message)}finally{$('simstart').disabled=false}
+};
+$('simreset').onclick=()=>{SIM=null;simEnable(false);$('simchat').innerHTML='<div class="b sys">Pick a scenario and press Start.</div>';$('simstate').textContent='not started';$('simout').textContent='// Agent response JSON appears here.'};
+$('simform').onsubmit=e=>{e.preventDefault();const t=$('simtext').value.trim();if(t){send(t);$('simtext').value=''}};
+async function send(text){
+  bubble('customer',text);simEnable(false);
+  try{const r=await api('/api/eval/conversations/'+SIM+'/messages',{text});
+    (r.messages||[]).forEach(m=>bubble('agent',m.text));if(!(r.messages||[]).length)bubble('sys',r.state==='taken_over'?'A human agent owns this chat. The bot is muted.':'No reply (conversation is closed or the customer opted out)');
+    if(r.action)bubble('sys','Action: '+r.action.action+(r.action.confirmed?' · confirmed':'')+(r.proof_hash?' · proof '+r.proof_hash.slice(0,10)+'…':''));
+    if(r.writeback)bubble('sys','TMS write-back: '+(r.writeback.outbox_status||r.writeback.disposition||JSON.stringify(r.writeback)));
+    $('simstate').textContent=(r.state||'')+' · '+(LANG[$('s-lang').value]||'');$('simout').textContent=JSON.stringify(r,null,2);
+    SEL=SIM;loadConvs();loadMetrics();
+  }catch(e){bubble('sys','Error: '+e.message)}finally{simEnable(!!SIM)}
+}
+
+/* trust */
+async function loadHoldout(){
+  try{const h=await api('/api/holdout');const o=h.holdout;$('h-mat').textContent=h.maturity;
+    $('holdout').innerHTML=`<div class="big">${o.ok}/${o.n}</div><div class="mut">held-out templates · ${Math.round(o.accuracy*100)}% · 95% CI ${o.wilson_95ci.join('–')}</div>
+      <div class="bar"><i style="width:${o.accuracy*100}%"></i></div>
+      <div class="gates">${h.gates.map(g=>`<span class="${g.pass?'ok':'bad'}">${g.pass?'✓':'✗'} <span style="color:#d4d4d8">${esc(g.gate)}</span></span>`).join('')}</div>
+      <div class="dim" style="font-size:11.5px;margin-top:10px">False writes: <b class="${o.false_writes?'bad':'ok'}">${o.false_writes}</b>. Templated data, not production lift.</div>`;
+  }catch(e){$('holdout').innerHTML='<span class="bad">holdout unavailable</span>'}
+}
+async function loadChaos(){
+  try{const s=await api('/api/chaos/scenarios');$('chaos').innerHTML=s.scenarios.map(x=>`<span class="chip" onclick="chaos('${esc(x)}')">▶ ${esc(x.replace(/_/g,' '))}</span>`).join('')}catch(e){}
+}
+async function chaos(n){
+  $('chaosout').innerHTML='<span class="dim">running '+esc(n)+'…</span>';
+  const r=await api('/api/chaos/run',{scenario:n});
+  $('chaosout').innerHTML=`<div><b>${esc(n.replace(/_/g,' '))}</b> · ${r.all_pass?'<span class="pill ok"><span class="dot"></span>all invariants pass</span>':'<span class="pill bad">fail</span>'}</div>`+
+    (r.checks||[]).map(c=>`<span class="${c.pass?'ok':'bad'}">${c.pass?'✓':'✗'} <span style="color:#d4d4d8">${esc(c.invariant)}</span></span>`).join('');
+}
+async function health(){
+  let ok=false;try{ok=(await api('/health')).ok}catch(e){}
+  for(const id of ['navstatus','fstatus']){$(id).className='pill '+(ok?'ok':'bad');$(id).innerHTML='<span class="dot"></span>'+(ok?'All systems operational':'Service unreachable')}
+}
+async function tick(){try{await Promise.all([loadMetrics(),loadConvs()])}catch(e){console.error(e)}}
+tick();loadHoldout();loadChaos();health();setInterval(tick,5000);setInterval(health,30000);
+</script>
+</body>
+</html>

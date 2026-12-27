@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # stdlib only - no pip install step, by design
+      - name: Unit + security tests
+        run: python3 -m unittest -v
+      - name: Gold eval harness (300 conversations)
+        run: python3 eval_harness.py
+      - name: Red-team reports regenerate + worst-slice gates
+        run: python3 make_redteam_report.py
+      - name: Claims manifest must not drift from recomputed numbers
+        run: git diff --exit-code docs/CLAIMS_MANIFEST.md docs/claims_manifest.json docs/ABLATION.md docs/WORST_SLICE_GATES.md
+      - name: Seeded eval report
+        run: python3 make_eval_seed_report.py
+      - name: No secrets / phone data in repo
+        run: |
+          ! grep -rInE '(api[_-]?key|secret|password)\s*[:=]\s*["'"'"'][A-Za-z0-9_\-]{16,}' --include='*.py' --include='*.md' . | grep -v '.env.example'
+          test ! -f data/ndr_events.jsonl || git check-ignore -q data/ndr_events.jsonl
