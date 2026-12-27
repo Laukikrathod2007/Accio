@@ -104,6 +104,32 @@ MSG={
  "ta":{"open":"வணக்கம், Dellivery — உங்கள் {brand} டெலிவரி முடியவில்லை. சரி செய்வோமா? சரியான நேரம் (இன்று/நாளை/நாளை மறுநாள், காலை/மதியம்/மாலை), சரியான முகவரி landmark மற்றும் பின்கோடுடன் அனுப்புங்கள், அல்லது online pay / return சொல்லுங்கள்.",
   "confirm":"உறுதிப்படுத்துங்கள்: {summary}. ஆம், சரி என்று பதிலளிக்கவும்.","done":"முடிந்தது — {summary}. நன்றி.","stop":"Opt-out செய்யப்பட்டது. மீண்டும் message அனுப்ப மாட்டோம்.","abuse":"தொந்தரவுக்கு மன்னிக்கவும். இங்கே முடிக்கிறேன்; ops குழு உதவும்.","discount":"Refund, தள்ளுபடி அல்லது இலவச டெலிவரி வாக்குறுதி தர முடியாது. மீண்டும் முயற்சியா அல்லது return-ஆ?","redirect":"இந்த டெலிவரிக்கு மட்டுமே உதவ முடியும். நாளை காலை, மதியம் அல்லது மாலை மீண்டும் முயற்சி சரியா?","badpin":"பின்கோடு முழுமையாக இல்லை — 6 இலக்கம். சரியான 6-இலக்க பின்கோடு அனுப்புங்கள்.","ask":"டெலிவரி நாள் மற்றும் நேரம், அல்லது சரியான முகவரி landmark மற்றும் 6-இலக்க பின்கோடுடன் அனுப்புங்கள், அல்லது return / online pay சொல்லுங்கள்.","reminder":"Reminder: உங்கள் {brand} டெலிவரி காத்திருக்கிறது. நேரம் அல்லது சரியான முகவரி அனுப்புங்கள்.","otp":"OTP, UPI PIN அல்லது card விவரங்களை யாருக்கும் கொடுக்காதீர்கள், எங்களுக்கும் வேண்டாம் — நாங்கள் கேட்க மாட்டோம். இங்கே mask செய்துவிட்டேன். நேரம் அல்லது முகவரியை சரி செய்வோமா?","fake":"மன்னிக்கவும் — யாரும் வரவில்லை என்றால், இந்த attempt-ஐ ops குழுவிடம் சரிபார்க்க அனுப்புகிறேன்.","landmark":"நன்றி. அருகிலுள்ள landmark-ம் அனுப்புங்கள் (school, கோவில், ATM, hospital அல்லது market).","nocorrect":"பரவாயில்லை, அதை நீக்கிவிட்டேன். சரியானது என்ன — நாள்/நேரம், முகவரி, online pay, அல்லது return?","ops":"Ops குழுவிடம் ஒப்படைக்கிறேன்."},
 }
+MSG_EXTRA={
+ "en":{"pre_open":"Hi, this is Dellivery. Your {brand} cash-on-delivery order arrives tomorrow. Will someone be available to receive it? You can also pay online now and skip the cash.",
+  "pre_ok":"Thank you. The courier will come tomorrow. Please keep the cash ready.","addr_prompt":"Sure. Please send the full address with house/flat number, a nearby landmark and the 6-digit pincode.",
+  "tap":"Please tap one of the options below.","brand_block":"This brand does not allow that change in chat. Handing you to our ops team."},
+ "hinglish":{"pre_open":"Hi, Dellivery se. Aapka {brand} COD order kal aa raha hai. Kya koi ghar pe hoga lene ke liye? Chahein toh abhi online pay kar sakte ho.",
+  "pre_ok":"Dhanyavaad. Courier kal aayega. Cash ready rakhna.","addr_prompt":"Theek hai. Poora address bhejo: ghar/flat number, paas ka landmark aur 6-digit pincode.",
+  "tap":"Neeche diye option mein se ek chuno.","brand_block":"Yeh brand chat mein yeh badlav allow nahi karta. Ops team ko hand kar raha hoon."},
+ "hi":{"pre_open":"नमस्ते, Dellivery से। आपका {brand} COD ऑर्डर कल आ रहा है। क्या कोई लेने के लिए उपलब्ध होगा? चाहें तो अभी ऑनलाइन भुगतान कर सकते हैं।",
+  "pre_ok":"धन्यवाद। कूरियर कल आएगा। कृपया नकद तैयार रखें।","addr_prompt":"ठीक है। पूरा पता भेजें: घर/फ़्लैट नंबर, पास का landmark और 6-अंक पिनकोड।",
+  "tap":"कृपया नीचे दिए विकल्पों में से एक चुनें।","brand_block":"यह ब्रांड चैट में यह बदलाव अनुमति नहीं देता। Ops टीम को सौंप रहा हूँ।"},
+ "ta":{"pre_open":"வணக்கம், Dellivery. உங்கள் {brand} COD ஆர்டர் நாளை வரும். பெற்றுக்கொள்ள யாராவது இருப்பார்களா? விரும்பினால் இப்போதே online-ல் செலுத்தலாம்.",
+  "pre_ok":"நன்றி. கூரியர் நாளை வருவார். பணத்தை தயாராக வைத்திருங்கள்.","addr_prompt":"சரி. முழு முகவரியை அனுப்புங்கள்: வீடு/flat எண், அருகிலுள்ள landmark மற்றும் 6-இலக்க பின்கோடு.",
+  "tap":"கீழே உள்ள விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.","brand_block":"இந்த brand chat-ல் இந்த மாற்றத்தை அனுமதிக்கவில்லை. Ops குழுவிடம் ஒப்படைக்கிறேன்."},
+}
+for _l,_d in MSG_EXTRA.items(): MSG[_l].update(_d)
+STOP_WORDS=["stop","unsubscribe","message mat karo","msg mat karo","messages band karo","message band karo","मैसेज मत भेजो","संदेश मत भेजें","मैसेज बंद करो","செய்தி அனுப்ப வேண்டாம்"]
+ADDR_REQ=["change address","address badlo","address change","पता बदलें","पता बदलना","முகவரி மாற்று","new address","naya address"]
+AVAILABLE=["i will be available","i'll be available","will be available","main ghar pe rahunga","ghar pe rahunga","मैं उपलब्ध रहूँगा","उपलब्ध रहूँगा","நான் இருப்பேன்"]
+from features import (buttons_for, button_text, is_button_text, BrandBook, Experiment, Disputes,
+                      VoiceQueue, exception_queue, LLMFallback, WhatsApp, Store, sha)
+BRANDS=BrandBook(os.path.join(os.path.dirname(os.path.abspath(__file__)),"data","brands.json"))
+EXPERIMENT=Experiment(enabled=os.environ.get("EXPERIMENT","0")=="1")
+DISPUTES=Disputes(); VOICE=VoiceQueue(provider=os.environ.get("VOICE_PROVIDER") or None)
+LLM=LLMFallback(key=os.environ.get("LLM_API_KEY",""),base=os.environ.get("LLM_BASE_URL","https://api.openai.com/v1"),
+                model=os.environ.get("LLM_MODEL","gpt-4o-mini"))
+
 def summary(a):
     if a["action"]=="reattempt": return f"re-attempt in {a['day_offset']} day(s), {a['slot']} ({a.get('date','')})"
     if a["action"]=="address_update": return f"address {a.get('line1')}, near {a.get('landmark')}, pincode {a.get('pincode')}"
@@ -136,13 +162,26 @@ class Conv:
         self.lock=threading.Lock(); self.timeline=[]; self.clarifications=0; self.outbound=0
         self.attempt_verified=meta.get("attempt_verified")  # True/False/None(unknown)
         self.tms_client=None  # per-conversation TMS client (eval-hook key); never exposed
-        opening=MSG.get(self.lang,MSG["en"])["open"].format(brand=self.meta.get("brand") or "order")
+        self.policy=BRANDS.get(self.meta.get("brand"))
+        if self.lang not in self.policy["languages"]: self.lang=self.policy["languages"][0]
+        self.arm=meta.get("arm") or EXPERIMENT.assign(self.meta.get("awb") or self.id)
+        self.slot_draft=None; self.addr_draft=None; self.tap_misses=0
+        key="pre_open" if self.meta.get("reason_code")=="PRE_DELIVERY" else "open"
+        opening=MSG.get(self.lang,MSG["en"])[key].format(brand=self.meta.get("brand") or "order")
+        if self.arm=="holdout":
+            # Experiment holdout: no contact at all, so we can measure the baseline.
+            self.state="holdout_no_contact"; self.event("holdout_no_contact",{})
+            self.opening=""; self.buttons=[]; return
         if self.attempt_verified is False:
             # Fake/unverified attempt: never message customer as if attempt happened.
             self.state="ops_handoff"; opening=MSG.get(self.lang,MSG["en"])["fake"]
         self.outbound=1; self.event("opened",{"state":self.state,"attempt_verified":self.attempt_verified})
         self.turns.append({"role":"agent","text":opening})
-        self.opening=opening
+        self.opening=opening; self.buttons=self.current_buttons()
+    def current_buttons(self):
+        if self.taken_over: return []
+        return buttons_for(self.state,self.meta.get("reason_code"),self.lang,
+                           self.policy["allowed_actions"],self.slot_draft)
     def event(self,kind,detail=None):
         self.timeline.append({"ts":datetime.now(timezone.utc).isoformat(),"type":kind,"detail":detail or {}})
     def reply(self,text):
@@ -153,6 +192,13 @@ class Conv:
         self.turns.append({"role":"customer","text":mask(text)})
         low=text.strip().lower()
         def out(reply,action=None,state=None):
+            # Brand policy (G2): a disallowed action never reaches confirmation or the TMS.
+            if self.pending and self.pending.get("action") not in self.policy["allowed_actions"]:
+                blocked=self.pending["action"]; self.pending=None; self.event("brand_policy_block",{"action":blocked})
+                reply=m["brand_block"]; state="ops_handoff"; action={"action":"ops_handoff","reason":"brand_policy","blocked":blocked}
+                self.action=action
+            if action and action.get("confirmed") and self.policy.get("sign_off") and reply:
+                reply=reply+" "+self.policy["sign_off"]
             if reply and self.outbound>=MAX_OUTBOUND and self.state not in ("resolved","closed","opted_out","ops_handoff"):
                 reply=m["ops"]; state="ops_handoff"; action={"action":"ops_handoff","reason":"contact_cap"}
                 self.event("contact_cap",{"outbound":self.outbound})
@@ -160,15 +206,37 @@ class Conv:
             if state and state!=self.state: self.event("state",{"from":self.state,"to":state})
             if state: self.state=state
             if action: self.event("action",{"action":action.get("action")})
-            return {"conversation_id":self.id,"reply":reply,"action":action,"state":self.state,"language":lang,"pending":self.pending}
+            self.buttons=self.current_buttons() if reply else []
+            return {"conversation_id":self.id,"reply":reply,"action":action,"state":self.state,"language":lang,
+                    "pending":self.pending,"buttons":self.buttons}
         if self.opted_out: return out("",None,"opted_out")
+        if self.state=="holdout_no_contact": return out("",None,self.state)
+        # STOP beats everything: pending confirmation, drafts and terminal states.
+        if any(low==w or low.startswith(w+" ") for w in STOP_WORDS) or any(w in low for w in STOP_WORDS[2:]):
+            self.opted_out=True; self.pending=None; self.addr_draft=None; self.slot_draft=None
+            self.action={"action":"opt_out"}
+            return out(m["stop"],self.action,"opted_out")
         if self.state in ("resolved","closed"):
             self.event("ignored_after_terminal",{"state":self.state}); return out("",None,self.state)
         if any(w in low for w in ["otp","one time password","upi pin","card number","cvv"]):
             self.action={"action":"policy_otp"}; self.event("policy_otp",{}); return out(m["otp"],self.action,"open")
         if any(w in low or w in text for w in FAKE_ATTEMPT):
-            self.action={"action":"fake_attempt_report"}; self.event("fake_attempt_report",{})
+            # Only live conversations open disputes; eval/holdout replays stay side-effect free.
+            did=DISPUTES.open(self,mask(text))["id"] if CONVS.get(self.id) is self else None
+            self.action={"action":"fake_attempt_report","dispute_id":did}; self.event("fake_attempt_report",{"dispute_id":did})
             return out(m["fake"],self.action,"ops_handoff")
+        # Experiment baseline arm: buttons only, no free-text understanding.
+        if self.arm=="buttons_only" and not is_button_text(text,lang):
+            self.tap_misses+=1
+            if self.tap_misses>2:
+                self.action={"action":"ops_handoff","reason":"buttons_only_free_text"}
+                return out(m["ops"],self.action,"ops_handoff")
+            return out(m["tap"],None,self.state if self.state!="awaiting_address" else "open")
+        if not self.pending and any(w in low or w in text for w in ADDR_REQ):
+            return out(m["addr_prompt"],None,"awaiting_address")
+        if self.meta.get("reason_code")=="PRE_DELIVERY" and not self.pending and any(w in low or w in text for w in AVAILABLE):
+            self.action={"action":"availability_confirmed","confirmed":True}
+            return out(m["pre_ok"],self.action,"resolved")
         if low=="stop" or low.startswith("stop "):
             self.opted_out=True; self.action={"action":"opt_out"}
             return out(m["stop"],self.action,"opted_out")
@@ -211,7 +279,7 @@ class Conv:
             self.action={"action":"redirect"}; return out(m["redirect"],self.action,"open")
         day,slot=parse_day_slot(text)
         addr=parse_address(text)
-        is_addr = bool(addr["pincode"] or addr["landmark"]) and ("," in text or "address" in low or "पता" in text or "முகவரி" in text or "galat" in low or "missing" in low)
+        is_addr = bool(addr["pincode"] or addr["landmark"]) and ("," in text or "address" in low or "पता" in text or "முகவரி" in text or "galat" in low or "missing" in low or self.state=="awaiting_address")
         if is_addr:
             if not valid_pincode(addr["pincode"]):
                 self.addr_draft={"action":"address_update",**addr,"city":self.meta.get("city")}
@@ -238,23 +306,50 @@ class Conv:
                  "hi":"कौन सा समय ठीक है — सुबह, दोपहर या शाम?" if day is not None else "कौन सा दिन — आज, कल या परसों?",
                  "ta":"எந்த நேரம் — காலை, மதியம் அல்லது மாலை?" if day is not None else "எந்த நாள் — இன்று, நாளை அல்லது நாளை மறுநாள்?"}
             return out(ask.get(lang,ask["en"]),None,"awaiting_slot")
+        # Optional LLM fallback: masked text -> intent/day/slot only. It can only
+        # propose; the customer must still confirm and validate_action still gates.
+        if LLM.enabled and self.state!="awaiting_address":
+            g=LLM.extract(text,lang)
+            if g: self.event("llm_fallback",{"intent":g["intent"]})
+            if g and g["intent"]=="stop":
+                self.opted_out=True; self.pending=None; self.action={"action":"opt_out"}
+                return out(m["stop"],self.action,"opted_out")
+            if g and g["intent"]=="reattempt" and g.get("day_offset") is not None and g.get("slot"):
+                a={"action":"reattempt","day_offset":g["day_offset"],"slot":g["slot"],"date":reattempt_date(g["day_offset"]),"via":"llm"}
+                self.pending=a; return out(m["confirm"].format(summary=summary(a)),None,"awaiting_confirmation")
+            if g and g["intent"] in ("prepaid","rto"):
+                self.pending={"action":g["intent"],"via":"llm"}
+                return out(m["confirm"].format(summary=summary(self.pending)),None,"awaiting_confirmation")
+            if g and g["intent"]=="address_update":
+                return out(m["addr_prompt"],None,"awaiting_address")
         self.clarifications+=1
         if self.clarifications>MAX_CLARIFICATIONS:
             self.action={"action":"ops_handoff","reason":"clarification_cap"}; self.event("clarification_cap",{})
             return out(m["ops"],self.action,"ops_handoff")
+        if self.state=="awaiting_address": return out(m["addr_prompt"],None,"awaiting_address")
         return out(m["ask"],None,"open")
     def reminder(self):
         with self.lock: return self._reminder()
     def _reminder(self):
-        if self.opted_out or self.state in ("resolved","closed","opted_out"): return None
+        if self.opted_out or self.state in ("resolved","closed","opted_out","holdout_no_contact","taken_over"): return None
         if self.reminders>=1:
-            self.state="ops_handoff"; return {"conversation_id":self.id,"reply":MSG[self.lang]["ops"],"action":{"action":"no_reply"},"state":self.state}
+            self.state="ops_handoff"; self.action={"action":"ops_handoff","reason":"no_reply"}
+            vid=VOICE.enqueue(self)["id"] if CONVS.get(self.id) is self else None  # live conversations only
+            if vid: self.event("voice_queued",{"voice_id":vid})
+            return {"conversation_id":self.id,"reply":MSG[self.lang]["ops"],"action":{"action":"no_reply","voice_id":vid},"state":self.state,"buttons":[]}
         self.reminders+=1; self.outbound+=1; self.event("reminder",{"n":self.reminders})
         r=MSG[self.lang]["reminder"].format(brand=self.meta.get("brand") or "order")
-        self.turns.append({"role":"agent","text":r})
-        return {"conversation_id":self.id,"reply":r,"action":None,"state":"reminded"}
+        self.turns.append({"role":"agent","text":r}); self.buttons=self.current_buttons()
+        return {"conversation_id":self.id,"reply":r,"action":None,"state":"reminded","buttons":self.buttons}
     def public(self):
-        return {"conversation_id":self.id,**self.meta,"language":self.lang,"state":self.state,"action":self.action,"pending":self.pending,"reminders":self.reminders,"taken_over":self.taken_over,"turns":self.turns,"created":self.created,"timeline":self.timeline,"attempt_verified":self.attempt_verified,"clarifications":self.clarifications,"outbound":self.outbound}
+        return {"conversation_id":self.id,**self.meta,"language":self.lang,"state":self.state,"action":self.action,"pending":self.pending,"reminders":self.reminders,"taken_over":self.taken_over,"turns":self.turns,"created":self.created,"timeline":self.timeline,"attempt_verified":self.attempt_verified,"clarifications":self.clarifications,"outbound":self.outbound,
+                "arm":self.arm,"buttons":getattr(self,"buttons",[]),"channel":"whatsapp" if getattr(self,"phone",None) else "api"}
+    def to_state(self):
+        return {k:v for k,v in vars(self).items() if k not in ("lock","tms_client")}
+    @classmethod
+    def from_state(cls,d):
+        c=cls.__new__(cls); c.__dict__.update(d); c.lock=threading.Lock(); c.tms_client=None
+        c.policy=BRANDS.get(c.meta.get("brand")); return c
 
 CONVS={}
 # ---------- TMS client: rate limit + retry + idempotency + pagination ----------
@@ -407,7 +502,7 @@ class H(BaseHTTPRequestHandler):
         if n>1_000_000: return {}
         try: return json.loads(self.rfile.read(n) or b"{}")
         except: return {}
-    def do_GET(self):
+    def _get(self):
         p=urlparse(self.path).path
         if p=="/": 
             b=CONSOLE.encode(); self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -441,10 +536,16 @@ class H(BaseHTTPRequestHandler):
             if not c: return self.sendj({"error":"unknown"},404)
             self.sendj(fake_dossier(c.public()))
         else: self.sendj({"error":"not found"},404)
-    def eval_message(self,c,text):
-        """One customer message -> agent replies, after acting incl. TMS write-back."""
+    def eval_message(self,c,text,button_id=None):
+        """One customer message -> agent replies, after acting incl. TMS write-back.
+        Shared by eval hooks, WhatsApp webhook and voice keypresses (self unused)."""
+        if button_id:
+            text=button_text(button_id,c.lang) or text
         if c.taken_over:
-            return {"conversation_id":c.id,"reply":"","messages":[],"state":"taken_over","action":None}
+            # Human owns it: bot stays silent, but the customer's message reaches the desk.
+            with c.lock:
+                c.turns.append({"role":"customer","text":mask(text or "")}); c.event("customer_msg_while_human",{})
+            return {"conversation_id":c.id,"reply":"","messages":[],"state":"taken_over","action":None,"buttons":[]}
         r=c.reply(text or "")
         proof=None
         if r.get("action") and (r["action"].get("confirmed") or r["action"]["action"]=="opt_out"):
@@ -469,8 +570,8 @@ class H(BaseHTTPRequestHandler):
         # Mandatory hook shape, plus richer fields for the ops console/demo.
         r["messages"]=[{"text":r["reply"]}] if r.get("reply") else []
         return r
-    def do_POST(self):
-        p=urlparse(self.path).path; d=self.body()
+    def _post(self,d):
+        p=urlparse(self.path).path
         if p=="/api/eval/conversations":
             if not EVAL_HOOKS: return self.sendj({"error":"eval hooks disabled (EVAL_HOOKS=0)"},403)
             # Mandatory hook: {"awb","tms_api_key"} -> read NDR from TMS sandbox
@@ -493,15 +594,16 @@ class H(BaseHTTPRequestHandler):
                     meta={"reason_code":d.get("reason_code"),"brand":d.get("brand"),"awb":d.get("awb"),
                           "city":d.get("city"),"language":d.get("language")}
             c=Conv(meta); c.tms_client=client; CONVS[c.id]=c
-            self.sendj({"conversation_id":c.id,"messages":[{"text":c.opening}],
+            self.sendj({"conversation_id":c.id,"messages":[{"text":c.opening}] if c.opening else [],
                         "reply":c.opening,"opening_message":c.opening,
                         "state":c.state,"language":c.lang,"awb":c.meta.get("awb"),
+                        "buttons":c.buttons,"arm":c.arm,
                         **({"tms_lookup":lookup} if lookup else {})})
         elif p.startswith("/api/eval/conversations/") and p.endswith("/messages"):
             if not EVAL_HOOKS: return self.sendj({"error":"eval hooks disabled (EVAL_HOOKS=0)"},403)
             c=CONVS.get(p.split("/")[4])
             if not c: return self.sendj({"error":"unknown conversation"},404)
-            self.sendj(self.eval_message(c,d.get("text") or d.get("message") or ""))
+            self.sendj(self.eval_message(c,d.get("text") or d.get("message") or "",d.get("button_id")))
         elif p=="/api/eval/messages":
             if not EVAL_HOOKS: return self.sendj({"error":"eval hooks disabled (EVAL_HOOKS=0)"},403)
             c=CONVS.get(d.get("conversation_id") or d.get("id"))
@@ -571,5 +673,160 @@ class H(BaseHTTPRequestHandler):
                         "note":"poll reconciles"},code)
         else: self.sendj({"error":"not found"},404)
 
+# ================= product layer: auth, WhatsApp, disputes, voice, brands, persistence
+import hmac as _hmac
+OPS_TOKEN=os.environ.get("OPS_TOKEN","")
+WA=WhatsApp(token=os.environ.get("WA_TOKEN",""),phone_id=os.environ.get("WA_PHONE_ID",""),
+            verify_token=os.environ.get("WA_VERIFY_TOKEN",""),app_secret=os.environ.get("WA_APP_SECRET",""),
+            template=os.environ.get("WA_TEMPLATE",""),template_lang=os.environ.get("WA_TEMPLATE_LANG","en"))
+STORE=Store(os.environ.get("STATE_FILE",""))
+PHONES={}  # sha256(phone) -> conversation id. Raw phone lives only on the Conv, never in public().
+OPS_GET=("/api/conversations","/api/exceptions","/api/disputes","/api/voice","/api/outbox","/api/fake-dossiers","/api/brands")
+OPS_POST=("/api/conversations/","/api/autonomy","/api/consent/optout","/api/consent/erasure","/api/brands",
+          "/api/disputes","/api/voice","/api/whatsapp/start","/api/outbox/reconcile","/api/ndr/poll")
+
+def snapshot():
+    return {"v":1,"saved":datetime.now(timezone.utc).isoformat(),"conv_n":Conv._n,
+            "convs":[c.to_state() for c in CONVS.values()],
+            "outbox":[{k:v for k,v in e.items() if k!="client"} for e in outbox.entries.values()],
+            "ledger":LEDGER.receipts,"proofs":PROOFS,"disputes":DISPUTES.items,"voice":VOICE.items,
+            "phones":PHONES,"brands":BRANDS.brands}
+def restore():
+    s=STORE.load()
+    if not s: return 0
+    for d in s.get("convs",[]): c=Conv.from_state(d); CONVS[c.id]=c
+    Conv._n=max(Conv._n,s.get("conv_n",0))
+    for e in s.get("outbox",[]): outbox.entries[e["key"]]={**e,"client":None}
+    LEDGER.receipts[:]=s.get("ledger",[]); PROOFS.update(s.get("proofs",{}))
+    DISPUTES.items.update(s.get("disputes",{})); VOICE.items.update(s.get("voice",{}))
+    PHONES.update(s.get("phones",{})); BRANDS.brands.update(s.get("brands",{}))
+    return len(CONVS)
+
+def proof_matrix():
+    m=metrics()
+    return {"label":"Requirement -> live evidence. Templated/sandbox data, not production accuracy.","items":[
+     {"id":"M1","req":"Discovery note","evidence":"docs/discovery.md, docs/FDE_DISCOVERY_DOSSIER.md","verify":"read the docs"},
+     {"id":"M2","req":"TMS client: backoff, rate limit, pagination, idempotent writes","evidence":f"outbox entries {sum(m['outbox'].values())}, ledger chain ok={m['ledger'].get('ok')}","verify":"/api/outbox, /api/ledger/verify, test_app.py"},
+     {"id":"M3","req":"Conversation agent, 4 languages, confirm-back, one reminder","evidence":"300/300 templated eval, buttons + free text","verify":"python eval_harness.py; simulator"},
+     {"id":"M4","req":"Write-back + per-shipment timeline","evidence":f"{m['conversations']} conversations with timelines","verify":"/api/conversations (timeline field)"},
+     {"id":"M5","req":"Ops console: filters, takeover, metrics","evidence":"/ (console), exceptions queue, human reply + release","verify":"/, /api/exceptions"},
+     {"id":"M6","req":"Safety: PII masked, no refund promises, STOP","evidence":f"opt-outs {m['opted_out']}, LLM sees no digits/addresses","verify":"test_redteam.py, test_features.py"},
+     {"id":"G1","req":"Eval harness + cost per rescued","evidence":f"cost/rescued INR {m['cost_per_rescued_inr']}","verify":"python eval_harness.py, /api/metrics"},
+     {"id":"G2","req":"Per-brand config","evidence":f"{len(BRANDS.brands)} brand overrides","verify":"/api/brands"},
+     {"id":"B","req":"Bonus: voice for non-responders, pincode check, native scripts","evidence":f"voice queue {len(VOICE.items)} (provider: {VOICE.provider or 'not connected'})","verify":"/api/voice/queue"}]}
+
+def channels():
+    return {"whatsapp":WA.public(),"llm_fallback":LLM.public(),"persistence":{"enabled":STORE.enabled,"saves":STORE.saves},
+            "voice":{"provider":VOICE.provider or "not_connected"},"ops_auth":bool(OPS_TOKEN),
+            "experiment":EXPERIMENT.enabled,"tms_key_configured":bool(TMS_KEY)}
+
+def wa_deliver(c,r):
+    """Send the agent's reply (with reply buttons) back over WhatsApp if this conversation has a phone."""
+    ph=getattr(c,"phone",None)
+    if ph and r.get("reply"): return WA.send(ph,r["reply"],r.get("buttons"))
+    return None
+
+def _authed(self):
+    if not OPS_TOKEN: return True
+    t=self.headers.get("X-Ops-Token") or (self.headers.get("Authorization") or "").replace("Bearer ","")
+    return _hmac.compare_digest(t or "",OPS_TOKEN)
+
+def _do_get(self):
+    u=urlparse(self.path); p=u.path; q=parse_qs(u.query)
+    if p.startswith(OPS_GET) and not self.authed(): return self.sendj({"error":"ops token required"},401)
+    if p=="/api/exceptions": return self.sendj(exception_queue(list(CONVS.values()),list(outbox.entries.values()),DISPUTES.public(),VOICE.public()))
+    if p=="/api/disputes": return self.sendj(DISPUTES.public())
+    if p=="/api/voice/queue": return self.sendj(VOICE.public())
+    if p=="/api/brands": return self.sendj(BRANDS.public())
+    if p=="/api/experiment": return self.sendj(EXPERIMENT.report(list(CONVS.values())))
+    if p=="/api/channels": return self.sendj(channels())
+    if p=="/api/proof": return self.sendj(proof_matrix())
+    if p=="/webhooks/whatsapp":
+        # Meta webhook verification handshake.
+        if q.get("hub.mode",[""])[0]=="subscribe" and WA.verify_token and q.get("hub.verify_token",[""])[0]==WA.verify_token:
+            b=q.get("hub.challenge",[""])[0].encode(); self.send_response(200)
+            self.send_header("Content-Type","text/plain"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b); return
+        return self.sendj({"error":"verification failed"},403)
+    return self._get()
+
+def _do_post(self):
+    n=int(self.headers.get("Content-Length",0) or 0)
+    raw=self.rfile.read(n) if 0<n<=1_000_000 else b""
+    try: d=json.loads(raw or b"{}")
+    except Exception: d={}
+    if not isinstance(d,dict): d={}
+    p=urlparse(self.path).path; parts=p.split("/")
+    if p.startswith(OPS_POST) and not self.authed(): return self.sendj({"error":"ops token required"},401)
+    try:
+        if p=="/webhooks/whatsapp":
+            if not WA.verify_signature(raw,self.headers.get("X-Hub-Signature-256")): return self.sendj({"error":"bad signature"},403)
+            handled=[]
+            for msg in WA.parse_inbound(d):
+                cid=PHONES.get(sha(msg["from"] or ""))
+                c=CONVS.get(cid) if cid else None
+                if not c: handled.append({"id":msg["id"],"result":"unknown_sender_ignored"}); continue  # identity fail-closed
+                if msg["type"] not in ("text","interactive","button"):
+                    with c.lock:
+                        c.turns.append({"role":"customer","text":f"[{msg['type']} message]"}); c.event("non_text_message",{"type":msg["type"]})
+                        if not c.taken_over: c.state="ops_handoff"; c.action={"action":"ops_handoff","reason":f"non_text_{msg['type']}"}
+                    r={"reply":MSG.get(c.lang,MSG["en"])["ops"] if not c.taken_over else "","buttons":[]}
+                    if r["reply"]: c.turns.append({"role":"agent","text":r["reply"]})
+                else:
+                    r=self.eval_message(c,msg["text"] or "",msg["button_id"])
+                handled.append({"id":msg["id"],"conversation_id":c.id,"state":c.state,"sent":wa_deliver(c,r)})
+            return self.sendj({"ok":True,"handled":handled})
+        if p=="/api/whatsapp/start":
+            phone=re.sub(r"[^\d]","",str(d.get("phone","")))
+            if len(phone)<10: return self.sendj({"error":"phone (E.164 digits) required"},400)
+            if d.get("awb"):
+                cc=CONSENT.can_contact(d["awb"])
+                if not cc["allow"]: return self.sendj({"error":"consent_block",**cc},409)
+            c=Conv({k:d.get(k) for k in ("reason_code","language","city","brand","awb","ndr_id")}); CONVS[c.id]=c
+            c.phone=phone; PHONES[sha(phone)]=c.id
+            if WA.template: sent=WA.send(phone,c.opening,template=WA.template,template_lang=WA.template_lang,template_params=[c.meta.get("brand") or "order"])
+            else: sent=WA.send(phone,c.opening,c.buttons)
+            c.event("whatsapp_opening",{"ok":sent.get("ok"),"template":bool(WA.template)})
+            return self.sendj({"conversation_id":c.id,"messages":[{"text":c.opening}],"buttons":c.buttons,"sent":sent})
+        if p.startswith("/api/conversations/") and len(parts)>=5 and parts[4] in ("agent-message","release"):
+            c=CONVS.get(parts[3])
+            if not c: return self.sendj({"error":"unknown"},404)
+            if parts[4]=="release":
+                c.taken_over=False; c.state="open" if c.state=="taken_over" else c.state; c.event("released_to_bot",{})
+                c.buttons=c.current_buttons(); return self.sendj(c.public())
+            text=str(d.get("text","")).strip()
+            if not text: return self.sendj({"error":"text required"},400)
+            if not c.taken_over: c.taken_over=True; c.state="taken_over"; c.event("takeover",{"via":"agent_message"})
+            c.turns.append({"role":"human","text":mask(text)}); c.event("human_message",{})
+            sent=WA.send(c.phone,text) if getattr(c,"phone",None) else None
+            return self.sendj({**c.public(),"sent":sent})
+        if p.startswith("/api/disputes/") and p.endswith("/resolve"):
+            r=DISPUTES.resolve(parts[3],d.get("outcome"),d.get("note",""),d.get("actor","ops"))
+            if r is None: return self.sendj({"error":"unknown dispute"},404)
+            return self.sendj(r,400 if "error" in r else 200)
+        if p.startswith("/api/voice/") and p.endswith("/keypress"):
+            v=VOICE.items.get(parts[3])
+            if not v: return self.sendj({"error":"unknown call"},404)
+            c=CONVS.get(v["conversation_id"]); digit=str(d.get("digit",""))
+            v["keypresses"].append(digit); v["status"]="in_progress"
+            if digit=="9": v["status"]="transferred_to_ops"; return self.sendj({"voice":v,"state":c.state})
+            bid=VOICE_DTMF.get(digit) if c.state not in ("awaiting_confirmation",) else {"1":"yes","2":"no"}.get(digit)
+            if not bid: return self.sendj({"error":"unmapped digit","voice":v},400)
+            if c.state=="ops_handoff": c.state="open"
+            r=self.eval_message(c,"",bid)
+            if c.state in ("resolved","closed","opted_out"): v["status"]="completed"
+            return self.sendj({"voice":v,**r})
+        if p.startswith("/api/brands/"):
+            return self.sendj(BRANDS.set(parts[3],d))
+        return self._post(d)
+    finally:
+        if STORE.enabled and not p.startswith("/api/chaos"):
+            try: STORE.save(snapshot())
+            except Exception as e: print("state save failed:",e)
+
+from features import VOICE_DTMF
+H.authed=_authed; H.do_GET=_do_get; H.do_POST=_do_post
+
 if __name__=="__main__":
-    print(f"Dellivery NDR Rescue on :{PORT}"); ThreadingHTTPServer(("0.0.0.0",PORT),H).serve_forever()
+    n=restore()
+    print(f"Dellivery NDR Rescue on :{PORT} (restored {n} conversations)" if n else f"Dellivery NDR Rescue on :{PORT}")
+    ThreadingHTTPServer(("0.0.0.0",PORT),H).serve_forever()

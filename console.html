@@ -109,6 +109,21 @@ input:focus,select:focus{border-color:rgba(199,210,254,.55);box-shadow:0 0 0 3px
 .b.agent{align-self:flex-start;background:#1c1c20;border:1px solid var(--line);border-top-left-radius:4px}
 .b.customer{align-self:flex-end;background:#f4f4f5;color:#09090b;border-top-right-radius:4px}
 .b.sys{align-self:center;background:transparent;color:var(--dim);font-size:12px;border:1px dashed var(--line2)}
+.b.human{align-self:flex-start;background:rgba(49,46,129,.35);border:1px solid rgba(129,140,248,.35);border-top-left-radius:4px}
+.b.human::before{content:'Ops desk · ';color:#c7d2fe;font-size:11px}
+.qbtns{display:flex;flex-direction:column;gap:6px;align-self:flex-start;width:78%}
+.qbtn{padding:8px 10px;border-radius:10px;border:1px solid rgba(199,210,254,.3);background:#121216;color:#e0e7ff;cursor:pointer;font-size:13px;text-align:center}
+.qbtn:hover{background:#1b1b22;border-color:rgba(199,210,254,.6)}
+.qbtn:disabled{opacity:.4;cursor:default}
+.hreply{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.qrow{display:grid;grid-template-columns:44px 120px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.qrow:last-child{border-bottom:0}
+.prio{font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:center;border-radius:6px;padding:2px 0}
+.P0{background:rgba(127,29,29,.45);color:#fecaca}.P1{background:rgba(120,53,15,.45);color:#fde68a}.P2{background:rgba(49,46,129,.45);color:#c7d2fe}.P3{background:#1c1c20;color:var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--dim);font-weight:500;font-size:12px}
+textarea{width:100%;min-height:120px;background:#0a0a0b;border:1px solid var(--line2);border-radius:8px;padding:10px;font:12px var(--mono);color:inherit;outline:none}
 .meta{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .tl{padding:14px 16px;border-top:1px solid var(--line);font-size:12.5px}
 .tl .e{display:grid;grid-template-columns:90px 140px 1fr;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
@@ -170,7 +185,7 @@ footer{padding:56px 0 0;overflow:hidden}
     Dellivery <span class="dim" style="font-weight:500">NDR Rescue</span>
   </a>
   <div class="links">
-    <a href="#console">Console</a><a href="#simulator">Simulator</a><a href="#trust">Trust</a><a href="#api">API</a>
+    <a href="#console">Console</a><a href="#simulator">Simulator</a><a href="#trust">Trust</a><a href="#settings">Rollout</a><a href="#api">API</a>
   </div>
   <div class="right">
     <span class="pill" id="navstatus"><span class="dot"></span>checking…</span>
@@ -186,7 +201,7 @@ footer{padding:56px 0 0;overflow:hidden}
       <a class="btn primary" href="#simulator">Run a live rescue →</a>
       <a class="btn" href="#console">Open ops console</a>
     </div>
-    <div class="fine">Every write needs a confirmation · STOP always wins · it never promises refunds or discounts</div>
+    <div class="fine">One-tap buttons first, free text when buttons can't help · every write needs a confirmation · STOP always wins · it never promises refunds or discounts</div>
     <div class="trust">
       <div><b>300/300</b>templated regression</div>
       <div><b>0</b>false writes</div>
@@ -235,6 +250,15 @@ footer{padding:56px 0 0;overflow:hidden}
     </div>
     <div class="panel" id="detail"><div class="empty">Pick a conversation from the queue, or start one in the simulator.</div></div>
   </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="ph"><h3>Exception queue · what a human must own</h3><div id="qcounts" style="display:flex;gap:6px"></div></div>
+    <div id="equeue"><div class="empty">Nothing needs a human right now.</div></div>
+  </div>
+  <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:16px">
+    <div class="panel"><div class="ph"><h3>Fake-attempt disputes</h3><span class="pill warn">courier accountability</span></div><div id="disputes"><div class="empty">No disputes. They open when a customer says nobody came.</div></div></div>
+    <div class="panel"><div class="ph"><h3>Voice callbacks</h3><span class="pill" id="vprov">IVR</span></div><div id="voice"><div class="empty">Non-responders are queued here after one reminder.</div></div></div>
+  </div>
 </div></section>
 
 <section id="simulator"><div class="wrap">
@@ -256,13 +280,17 @@ footer{padding:56px 0 0;overflow:hidden}
             <option value="ADDRESS_ISSUE">Address issue</option>
             <option value="FUTURE_DELIVERY_REQUESTED">Future delivery requested</option>
             <option value="CUSTOMER_REFUSED">Customer refused</option>
-            <option value="COD_NOT_READY">COD not ready</option></select></div>
+            <option value="COD_NOT_READY">COD not ready</option>
+            <option value="PRE_DELIVERY">Pre-delivery check (before 1st attempt)</option></select></div>
           <div><label>Language</label><select id="s-lang">
             <option value="hinglish">Hinglish</option><option value="en">English</option><option value="hi">Hindi</option><option value="ta">Tamil</option></select></div>
           <div><label>Brand</label><input id="s-brand" value="Bombay Shaving Co"></div>
           <div><label>City</label><input id="s-city" value="Delhi"></div>
           <div><label>AWB <span class="dim">(optional, live TMS)</span></label><input id="s-awb" placeholder="e.g. DLV0001234"></div>
           <div><label>TMS sandbox key <span class="dim">(optional)</span></label><input id="s-key" type="password" placeholder="never stored"></div>
+          <div style="grid-column:1/-1"><label>Experiment arm</label><select id="s-arm">
+            <option value="agent">Agent: buttons + free text in 4 languages</option>
+            <option value="buttons_only">Baseline: buttons only (what competitors ship)</option></select></div>
         </div>
         <div style="display:flex;gap:10px;margin-top:14px"><button class="btn primary" id="simstart">Start conversation →</button><button class="btn" id="simreset">Reset</button></div>
         <div class="eyebrow" style="margin-top:22px">Quick replies</div>
@@ -286,6 +314,27 @@ footer{padding:56px 0 0;overflow:hidden}
   </div>
 </div></section>
 
+<section id="settings"><div class="wrap">
+  <div class="eyebrow">Rollout controls</div>
+  <h2>Brands, experiment and channels.</h2>
+  <p class="sub">Per-brand rules decide which actions the bot may take. The experiment compares the full agent against a buttons-only baseline and a no-contact holdout. Channel status shows what is actually connected.</p>
+  <div class="grid3">
+    <div class="panel" style="grid-column:span 2"><div class="ph"><h3>Experiment arms</h3><span class="pill" id="x-pill">…</span></div><div class="pb" id="experiment"><span class="dim">loading…</span></div></div>
+    <div class="panel"><div class="ph"><h3>Channels</h3></div><div class="pb" id="channels"><span class="dim">loading…</span></div></div>
+    <div class="panel" style="grid-column:span 3"><div class="ph"><h3>Brand policy</h3><span class="pill">G2</span></div><div class="pb">
+      <div class="form" style="grid-template-columns:1fr 2fr">
+        <div><label>Brand</label><input id="b-name" placeholder="e.g. boAt"></div>
+        <div><label>Allowed actions</label><div class="chips" id="b-actions" style="margin-top:0"></div></div>
+        <div><label>Sign-off</label><input id="b-sign" placeholder="e.g. Team boAt"></div>
+        <div><label>Languages</label><div class="chips" id="b-langs" style="margin-top:0"></div></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px"><button class="btn primary sm" onclick="saveBrand()">Save brand policy</button></div>
+      <table class="tbl" style="margin-top:14px" id="brands"></table>
+    </div></div>
+    <div class="panel" style="grid-column:span 3"><div class="ph"><h3>Requirement → evidence</h3><span class="pill info">M1–M6 · G1–G2 · bonus</span></div><table class="tbl" id="proof"></table></div>
+  </div>
+</div></section>
+
 <footer id="api"><div class="wrap">
   <div class="fcols">
     <div><div class="brand" style="margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/></svg>Dellivery NDR Rescue</div>
@@ -303,7 +352,11 @@ footer{padding:56px 0 0;overflow:hidden}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=async(p,body)=>{const r=await fetch(p,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok&&r.status!==403)throw new Error(p+' '+r.status);return r.json()};
+let TOKEN=localStorage.getItem('opsToken')||'';let asked=false;
+const api=async(p,body)=>{const h={'Content-Type':'application/json'};if(TOKEN)h['X-Ops-Token']=TOKEN;
+  const r=await fetch(p,body===undefined?{headers:h}:{method:'POST',headers:h,body:JSON.stringify(body)});
+  if(r.status===401){if(!asked){asked=true;const t=prompt('Ops token required for the desk view:');if(t){TOKEN=t;localStorage.setItem('opsToken',t);asked=false;return api(p,body)}}throw new Error('ops token required')}
+  if(!r.ok&&![400,403,409].includes(r.status))throw new Error(p+' '+r.status);return r.json()};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
 const LANG={en:'English',hi:'Hindi',hinglish:'Hinglish',ta:'Tamil'};
 const REASON={CUSTOMER_NOT_REACHABLE:'Not reachable',ADDRESS_ISSUE:'Address issue',FUTURE_DELIVERY_REQUESTED:'Future delivery',CUSTOMER_REFUSED:'Refused',COD_NOT_READY:'COD not ready'};
@@ -355,7 +408,7 @@ async function loadConvs(){
   fillSelect('f-lang',[...new Set(CONVS.map(c=>c.language))].sort(),LANG);
   fillSelect('f-reason',[...new Set(CONVS.map(c=>c.reason_code).filter(Boolean))].sort(),REASON);
   const t=CONVS.map(ttr).filter(x=>x!=null).sort((a,b)=>a-b);$('k-ttr').textContent=t.length?fmtMs(t[Math.floor(t.length/2)]):'—';
-  renderList();if(SEL)renderDetail();
+  renderList();if(SEL&&document.activeElement?.id!=='hr-text')renderDetail();
 }
 function renderList(){
   const q=$('f-q').value.toLowerCase(),st=$('f-state').value,lg=$('f-lang').value,rs=$('f-reason').value;
@@ -377,11 +430,16 @@ function renderDetail(){
       ${c.brand?`<span class="pill">${esc(c.brand)}</span>`:''}${c.city?`<span class="pill">${esc(c.city)}</span>`:''}${c.awb?`<span class="pill mono">AWB ${esc(c.awb)}</span>`:''}
       ${a?`<span class="pill ok">✓ ${esc(a.action)}${a.date?' · '+esc(a.date):''}${a.slot?' '+esc(a.slot):''}${a.pincode?' · '+esc(a.pincode):''}</span>`:''}
       ${c.pending?`<span class="pill warn">awaiting confirmation</span>`:''}<span class="pill dim">reminders ${c.reminders}/1 · outbound ${c.outbound}</span></div>
-    <div class="chat">${c.turns.map(t=>`<div class="b ${t.role==='customer'?'customer':'agent'}">${esc(t.text)}</div>`).join('')}</div>
+    <div class="chat">${c.turns.map(t=>`<div class="b ${t.role==='customer'?'customer':t.role==='human'?'human':'agent'}">${esc(t.text)}</div>`).join('')}
+      ${(c.buttons||[]).length?`<div class="qbtns">${c.buttons.map(b=>`<button class="qbtn" disabled>${esc(b.title)}</button>`).join('')}</div>`:''}</div>
+    ${c.taken_over?`<form class="hreply" onsubmit="return human(event,'${esc(c.conversation_id)}')"><input id="hr-text" placeholder="Reply as the ops desk (the bot is muted)…" autocomplete="off"><button class="btn sm primary">Send</button><button type="button" class="btn sm" onclick="release('${esc(c.conversation_id)}')">Release to bot</button></form>`:''}
     <div class="tl"><div class="eyebrow" style="margin-bottom:6px">Shipment timeline</div>${(c.timeline||[]).map(e=>`<div class="e"><span class="dim mono">${esc(new Date(e.ts).toLocaleTimeString())}</span><span>${esc(e.type.replace(/_/g,' '))}</span><span>${esc(JSON.stringify(e.detail))}</span></div>`).join('')||'<span class="dim">No events.</span>'}</div>`;
   const ch=$('detail').querySelector('.chat');ch.scrollTop=ch.scrollHeight;
 }
 async function take(id){await api('/api/conversations/'+id+'/takeover',{});toast('You own '+id+'. The bot is muted.');loadConvs();loadMetrics()}
+async function human(e,id){e.preventDefault();const t=$('hr-text').value.trim();if(!t)return false;
+  const r=await api('/api/conversations/'+id+'/agent-message',{text:t});toast(r.sent&&r.sent.ok?'Sent on WhatsApp':'Reply logged (no WhatsApp number on this chat)');loadConvs();return false}
+async function release(id){await api('/api/conversations/'+id+'/release',{});toast('Bot resumed on '+id);loadConvs();loadMetrics()}
 async function remind(id){const r=await api('/api/conversations/'+id+'/reminder',{});toast(r.reply?'Reminder sent':'Reminder not sent (cap reached or not applicable)');loadConvs()}
 ['f-q','f-state','f-lang','f-reason'].forEach(id=>$(id).addEventListener('input',renderList));
 
@@ -396,28 +454,80 @@ function chips(){$('chips').innerHTML=(QUICK[$('s-lang').value]||QUICK.en).map(t
 $('chips').addEventListener('click',e=>{const t=e.target.dataset?.t;if(t){if(!SIM)toast('Start a conversation first');else send(t)}});
 $('s-lang').addEventListener('change',chips);chips();
 function bubble(role,text){const d=document.createElement('div');d.className='b '+role;d.textContent=text;$('simchat').appendChild(d);$('simchat').scrollTop=1e9}
+function qbuttons(bs){if(!bs||!bs.length)return;const d=document.createElement('div');d.className='qbtns';
+  bs.forEach(b=>{const x=document.createElement('button');x.className='qbtn';x.textContent=b.title;
+    x.onclick=()=>{d.querySelectorAll('button').forEach(y=>y.disabled=true);send(b.title,b.id)};d.appendChild(x)});
+  $('simchat').appendChild(d);$('simchat').scrollTop=1e9}
 function simEnable(on){$('simtext').disabled=!on;$('simsend').disabled=!on}
 $('simstart').onclick=async()=>{
-  const body={reason_code:$('s-reason').value,language:$('s-lang').value,brand:$('s-brand').value,city:$('s-city').value};
+  const body={reason_code:$('s-reason').value,language:$('s-lang').value,brand:$('s-brand').value,city:$('s-city').value,arm:$('s-arm').value};
   if($('s-awb').value.trim()){body.awb=$('s-awb').value.trim()} if($('s-key').value.trim()){body.tms_api_key=$('s-key').value.trim()}
   $('simstart').disabled=true;
   try{const r=await api('/api/eval/conversations',body);if(r.error)throw new Error(r.error);
-    SIM=r.conversation_id;$('simchat').innerHTML='';bubble('sys','Conversation '+SIM+' started');(r.messages||[]).forEach(m=>bubble('agent',m.text));
+    SIM=r.conversation_id;$('simchat').innerHTML='';bubble('sys','Conversation '+SIM+' started · arm: '+(r.arm||'agent'));(r.messages||[]).forEach(m=>bubble('agent',m.text));qbuttons(r.buttons);
     $('simstate').textContent=r.state+' · '+(LANG[r.language]||r.language);$('simout').textContent=JSON.stringify(r,null,2);simEnable(true);$('simtext').focus();
     SEL=SIM;await loadConvs();loadMetrics();
   }catch(e){toast('Could not start: '+e.message)}finally{$('simstart').disabled=false}
 };
 $('simreset').onclick=()=>{SIM=null;simEnable(false);$('simchat').innerHTML='<div class="b sys">Pick a scenario and press Start.</div>';$('simstate').textContent='not started';$('simout').textContent='// Agent response JSON appears here.'};
 $('simform').onsubmit=e=>{e.preventDefault();const t=$('simtext').value.trim();if(t){send(t);$('simtext').value=''}};
-async function send(text){
+async function send(text,button_id){
   bubble('customer',text);simEnable(false);
-  try{const r=await api('/api/eval/conversations/'+SIM+'/messages',{text});
-    (r.messages||[]).forEach(m=>bubble('agent',m.text));if(!(r.messages||[]).length)bubble('sys',r.state==='taken_over'?'A human agent owns this chat. The bot is muted.':'No reply (conversation is closed or the customer opted out)');
+  try{const r=await api('/api/eval/conversations/'+SIM+'/messages',button_id?{button_id,text}:{text});
+    (r.messages||[]).forEach(m=>bubble('agent',m.text));qbuttons(r.buttons);if(!(r.messages||[]).length)bubble('sys',r.state==='taken_over'?'A human agent owns this chat. The bot is muted.':'No reply (conversation is closed or the customer opted out)');
     if(r.action)bubble('sys','Action: '+r.action.action+(r.action.confirmed?' · confirmed':'')+(r.proof_hash?' · proof '+r.proof_hash.slice(0,10)+'…':''));
     if(r.writeback)bubble('sys','TMS write-back: '+(r.writeback.outbox_status||r.writeback.disposition||JSON.stringify(r.writeback)));
     $('simstate').textContent=(r.state||'')+' · '+(LANG[$('s-lang').value]||'');$('simout').textContent=JSON.stringify(r,null,2);
     SEL=SIM;loadConvs();loadMetrics();
   }catch(e){bubble('sys','Error: '+e.message)}finally{simEnable(!!SIM)}
+}
+
+/* exception queue, disputes, voice */
+const ago=iso=>{const m=Math.round((Date.parse(iso)-Date.now())/60000);return m>=0?'due in '+m+'m':'<span class="bad">overdue '+(-m)+'m</span>'};
+async function loadOps(){
+  const [q,ds,vs]=await Promise.all([api('/api/exceptions'),api('/api/disputes'),api('/api/voice/queue')]);
+  $('qcounts').innerHTML=['P0','P1','P2','P3'].map(p=>`<span class="pill">${p} · ${q.counts[p]}</span>`).join('');
+  $('equeue').innerHTML=q.items.length?q.items.slice(0,40).map(i=>`<div class="qrow"><span class="prio ${i.priority}">${i.priority}</span>
+      <span class="mono" style="font-size:12px;cursor:pointer" onclick="${i.ref&&i.ref.startsWith('CONV')?`pick('${esc(i.ref)}');location.hash='console'`:''}">${esc(i.ref||'—')}</span>
+      <span><b style="font-weight:500">${esc(i.kind.replace(/_/g,' '))}</b> <span class="dim">· ${esc(i.reason)}</span><br><span class="mut" style="font-size:12px">${esc(i.next_action)}</span></span>
+      <span style="font-size:12px" class="dim">${ago(i.due)}</span></div>`).join(''):'<div class="empty">Nothing needs a human right now.</div>';
+  $('disputes').innerHTML=ds.length?ds.slice().reverse().slice(0,10).map(d=>`<div class="qrow" style="grid-template-columns:70px 1fr auto">
+      <span class="mono" style="font-size:12px">${esc(d.id)}</span>
+      <span>${esc(d.conversation_id)} · ${esc(d.brand||'—')} · ${esc(REASON[d.ndr_reason]||d.ndr_reason||'')}<br><span class="dim" style="font-size:12px">"${esc(d.customer_statement)}" · needs: ${esc(d.evidence_requested.join(', '))}</span>
+        ${d.outcome?`<br><span class="${d.outcome==='fake_confirmed'?'bad':'ok'}" style="font-size:12px">${esc(d.outcome.replace('_',' '))} → ${esc(d.next_step)}</span>`:''}</span>
+      <span>${d.status==='open'?`<button class="btn sm danger" onclick="resolveD('${d.id}','fake_confirmed')">Fake</button> <button class="btn sm" onclick="resolveD('${d.id}','attempt_valid')">Valid</button>`:'<span class="pill">resolved</span>'}</span></div>`).join(''):'<div class="empty">No disputes. They open when a customer says nobody came.</div>';
+  $('voice').innerHTML=vs.length?vs.slice().reverse().slice(0,10).map(v=>`<div class="qrow" style="grid-template-columns:62px 1fr auto">
+      <span class="mono" style="font-size:12px">${esc(v.id)}</span>
+      <span>${esc(v.conversation_id)} · ${esc(LANG[v.language]||v.language)} · <span class="pill ${v.status==='completed'?'ok':''}">${esc(v.status.replace(/_/g,' '))}</span><br><span class="dim" style="font-size:12px">${esc(v.script)}</span></span>
+      <span>${['queued','in_progress'].includes(v.status)?['1','2','3','9'].map(k=>`<button class="btn sm" title="simulate keypress" onclick="key('${v.id}','${k}')">${k}</button>`).join(' '):''}</span></div>`).join(''):'<div class="empty">Non-responders are queued here after one reminder.</div>';
+}
+async function resolveD(id,o){await api('/api/disputes/'+id+'/resolve',{outcome:o,actor:'ops_console'});toast(o==='fake_confirmed'?'Fake attempt confirmed: courier scorecard hit':'Attempt marked valid');loadOps()}
+async function key(id,k){const r=await api('/api/voice/'+id+'/keypress',{digit:k});toast('Keypress '+k+' → '+(r.state||r.error||''));loadOps();loadConvs();loadMetrics()}
+
+/* rollout: experiment, channels, brands, proof */
+const ACTIONS=['reattempt','address_update','prepaid','rto'];
+function toggles(id,vals,on){$(id).innerHTML=vals.map(v=>`<span class="chip" data-v="${v}" style="${on.includes(v)?'background:#f4f4f5;color:#09090b':''}" onclick="this.dataset.on=this.dataset.on==='1'?'0':'1';this.style.background=this.dataset.on==='1'?'#f4f4f5':'';this.style.color=this.dataset.on==='1'?'#09090b':''" data-on="${on.includes(v)?1:0}">${esc(LANG[v]||v)}</span>`).join('')}
+const picked=id=>[...$(id).querySelectorAll('.chip')].filter(c=>c.dataset.on==='1').map(c=>c.dataset.v);
+toggles('b-actions',ACTIONS,ACTIONS);toggles('b-langs',Object.keys(LANG),Object.keys(LANG));
+async function saveBrand(){const n=$('b-name').value.trim();if(!n)return toast('Enter a brand name');
+  await api('/api/brands/'+encodeURIComponent(n),{allowed_actions:picked('b-actions'),languages:picked('b-langs'),sign_off:$('b-sign').value});toast('Saved policy for '+n);loadRollout()}
+async function loadRollout(){
+  try{const [x,ch,b,pf]=await Promise.all([api('/api/experiment'),api('/api/channels'),api('/api/brands'),api('/api/proof')]);
+    $('x-pill').className='pill '+(x.enabled?'ok':'');$('x-pill').textContent=x.enabled?'running':'off (EXPERIMENT=1 to split traffic)';
+    const arms=Object.entries(x.arms);
+    $('experiment').innerHTML=(arms.length?`<table class="tbl"><tr><th>Arm</th><th>n</th><th>Kept</th><th>Rate</th><th>95% CI</th><th>Ops</th></tr>${arms.map(([a,r])=>`<tr><td><b style="font-weight:500">${esc(a.replace('_',' '))}</b>${r.lift_vs_buttons_pp!=null?` <span class="pill info">${r.lift_vs_buttons_pp>0?'+':''}${r.lift_vs_buttons_pp}pp vs buttons</span>`:''}</td><td>${r.n}</td><td>${r.kept}</td><td>${Math.round(r.rate*100)}%</td><td class="mono" style="font-size:12px">${r.ci95.join('–')}</td><td>${r.ops}</td></tr>`).join('')}</table>`:'<span class="dim">No conversations yet.</span>')+
+      `<div class="dim" style="font-size:12px;margin-top:10px">${esc(x.label)} Need about ${x.min_n_per_arm_for_10pp} per arm to detect a 10-point difference.</div>`;
+    const row=(k,on,txt)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)"><span>${k}</span><span class="pill ${on?'ok':''}"><span class="dot"></span>${esc(txt)}</span></div>`;
+    $('channels').innerHTML=row('WhatsApp Cloud API',ch.whatsapp.enabled,ch.whatsapp.enabled?(ch.whatsapp.template?'template '+ch.whatsapp.template:'connected'):'not configured')+
+      row('LLM fallback',ch.llm_fallback.enabled,ch.llm_fallback.enabled?ch.llm_fallback.model:'off (rules only)')+row('Voice / IVR',ch.voice.provider!=='not_connected',ch.voice.provider)+
+      row('TMS key',ch.tms_key_configured,ch.tms_key_configured?'set':'per-request only')+row('Persistence',ch.persistence.enabled,ch.persistence.enabled?ch.persistence.saves+' saves':'memory only')+
+      row('Ops login',ch.ops_auth,ch.ops_auth?'token required':'open (set OPS_TOKEN)');
+    $('vprov').textContent='IVR · '+ch.voice.provider.replace('_',' ');
+    const bs=Object.entries(b.brands);
+    $('brands').innerHTML=`<tr><th>Brand</th><th>Allowed actions</th><th>Languages</th><th>Sign-off</th></tr><tr><td class="dim">default</td><td>${b.default.allowed_actions.join(', ')}</td><td>${b.default.languages.map(l=>LANG[l]).join(', ')}</td><td class="dim">—</td></tr>`+
+      bs.map(([n,c])=>`<tr><td><b style="font-weight:500">${esc(n)}</b></td><td>${esc(c.allowed_actions.join(', '))}</td><td>${esc(c.languages.map(l=>LANG[l]||l).join(', '))}</td><td>${esc(c.sign_off||'—')}</td></tr>`).join('');
+    $('proof').innerHTML=`<tr><th>ID</th><th>Requirement</th><th>Evidence (live)</th><th>How to verify</th></tr>`+pf.items.map(i=>`<tr><td class="mono">${esc(i.id)}</td><td>${esc(i.req)}</td><td>${esc(i.evidence)}</td><td class="mono" style="font-size:12px">${esc(i.verify)}</td></tr>`).join('');
+  }catch(e){console.error(e)}
 }
 
 /* trust */
@@ -442,7 +552,7 @@ async function health(){
   let ok=false;try{ok=(await api('/health')).ok}catch(e){}
   for(const id of ['navstatus','fstatus']){$(id).className='pill '+(ok?'ok':'bad');$(id).innerHTML='<span class="dot"></span>'+(ok?'All systems operational':'Service unreachable')}
 }
-async function tick(){try{await Promise.all([loadMetrics(),loadConvs()])}catch(e){console.error(e)}}
+async function tick(){try{await Promise.all([loadMetrics(),loadConvs(),loadOps(),loadRollout()])}catch(e){console.error(e)}}
 tick();loadHoldout();loadChaos();health();setInterval(tick,5000);setInterval(health,30000);
 </script>
 </body>

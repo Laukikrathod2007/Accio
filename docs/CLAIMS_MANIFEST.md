@@ -15,6 +15,6 @@ Rule: any number said in walkthrough/blog must appear here with its label; unpro
 | C7 | Cost/rescued Rs18.75 at default human-COGS assumptions, OVER Rs10 finance line | **assumption** | — | docs/COMMERCIAL_SHEET.md; fde.py | `GET /api/commercial` | measured unit economics |
 | C8 | RTO 31% -> <24%, re-attempt success >70% in 4 weeks | **unproven** | 0 | client brief success target [BRIEF], not a result | `needs pilot: shadow -> holdout vs incumbent` | any of it yet - this is the pilot question |
 | C9 | Worst gated slice: language_x_action=en|no_promise CI lower 0.2065 | **templated** | 1 | docs/WORST_SLICE_GATES.md | `python3 make_redteam_report.py` | per-language production parity |
-| C10 | 77 unit tests pass | **proven** | 77 | test_*.py | `python3 -m unittest` | tests cover live WhatsApp/carrier |
+| C10 | 110 unit tests pass | **proven** | 110 | test_*.py | `python3 -m unittest` | tests cover live WhatsApp/carrier |
 
 Labels: proven = test/live-sandbox checked · templated = true on templated sample only · assumption = modelled input · unproven = explicitly not claimed.

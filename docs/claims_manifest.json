@@ -84,9 +84,9 @@
     },
     {
       "id": "C10",
-      "claim": "77 unit tests pass",
+      "claim": "110 unit tests pass",
       "label": "proven",
-      "n": 77,
+      "n": 110,
       "evidence": "test_*.py",
       "verify": "python3 -m unittest",
       "not_claimed": "tests cover live WhatsApp/carrier"

@@ -8,7 +8,7 @@ Chat-first NDR rescue for Dellivery: reach every failed COD delivery in the cust
 ```
 python3 app.py            # PORT env, default 8000; stdlib only
 TMS_API_KEY=<key> python3 app.py   # enables TMS poll + write-back
-python3 -m unittest       # 77 tests
+python3 -m unittest       # 110 tests
 python3 eval_harness.py   # 300 gold conversations
 ```
 Get a sandbox key: `POST https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenants {"name":"..."}` (flaky — retry with backoff; verified live 26 Dec, see below). Deploy: `render.yaml` / `Dockerfile` / `Procfile`, env in `.env.example` (`EVAL_HOOKS=1`).
@@ -26,9 +26,33 @@ Get a sandbox key: `POST https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenant
 - `POST /api/chaos/run` · `GET /api/chaos/scenarios` — fault injection vs invariants
 - `GET /api/fake-dossiers` · `GET /api/conversations/{id}/fake-dossier`
 
+## Product layer (`features.py`)
+- **Buttons first, free text second.** Every reply carries up to 3 WhatsApp reply buttons for the current state (e.g. *Kal subah / Kal shaam / Koi nahi aaya*, then *Haan sahi hai / Nahi, badlo*). A tap sends `{"button_id"}`; buttons map to phrases the deterministic parser already handles, so taps and typed text take the same path. Free text in 4 languages covers what buttons can't: "parso subah", full addresses, Hinglish STOP.
+- **Fake-attempt disputes.** "Nobody came" opens a dispute (`GET /api/disputes`, `POST /api/disputes/{id}/resolve` with `attempt_valid|fake_confirmed`) that asks for courier GPS, call log and doorstep photo instead of blindly rescheduling.
+- **Pre-delivery check.** `reason_code: PRE_DELIVERY` messages COD customers before the first attempt: available / pay online now / pick a slot.
+- **Per-brand policy (G2).** `GET /api/brands`, `POST /api/brands/{name}` `{allowed_actions, languages, sign_off}`. Disallowed actions are hidden from buttons and routed to ops, never written.
+- **A/B with holdout.** `EXPERIMENT=1` splits shipments deterministically: agent / buttons-only baseline / no-contact holdout. `GET /api/experiment` reports kept-rate with Wilson CIs, and shows lift only when both arms have at least 30 conversations. The outcome is a proxy (confirmed action) until TMS delivered/RTO scans are joined.
+- **Voice for non-responders.** After one reminder with no reply, the shipment is queued for an IVR call in the customer's language (`GET /api/voice/queue`). Keypresses (`POST /api/voice/{id}/keypress {"digit"}`) go through the same confirmation gate. No telephony provider is connected (`VOICE_PROVIDER`), so calls stay queued.
+- **Exception queue.** `GET /api/exceptions` is one SLA-sorted list: P0 write-unknown, P1 failed write / fake attempt, P2 handoff / human-owned, P3 voice callback.
+- **Human takeover that works.** `POST /api/conversations/{id}/agent-message {"text"}` lets the desk reply (the bot is muted, and customer messages still reach the desk). `POST .../release` hands the conversation back to the bot.
+- **STOP precedence.** STOP, "message mat karo", "मैसेज मत भेजो" and similar beat pending confirmations, drafts and resolved states.
+- **Optional LLM fallback.** With `LLM_API_KEY` set (any OpenAI-compatible endpoint), it runs only on text the rules could not parse. Digits and address words are stripped before the call. It returns intent + day/slot only, never writes, and the customer must still confirm. It is off by default and the eval runs rules-only.
+- `GET /api/proof` gives a requirement → evidence matrix (M1–M6, G1–G2, bonus). `GET /api/channels` shows what is actually connected.
+
+## Going live (what is real vs. what you must connect)
+| Piece | Status | Env |
+|---|---|---|
+| WhatsApp Cloud API adapter (send text/buttons/template, webhook verify, `X-Hub-Signature-256`, message-id dedup, unknown senders ignored, voice/photo → ops) | Implemented + unit-tested with a mocked sender; **not yet tested against Meta** | `WA_TOKEN`, `WA_PHONE_ID`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET`, `WA_TEMPLATE`, `WA_TEMPLATE_LANG` |
+| Start a WhatsApp rescue | `POST /api/whatsapp/start {phone, awb, brand, reason_code, language}`. The raw phone stays server-side and is never in `/api/conversations` | — |
+| Ops login | Token on all desk endpoints; eval hooks stay open | `OPS_TOKEN` |
+| Persistence | Atomic JSON snapshot of conversations, outbox, ledger, proofs, disputes, voice queue. Restored on boot. Needs a persistent disk | `STATE_FILE=/var/data/state.json` |
+| TMS | Client is real; connected only to the hackathon mock. A real carrier TMS needs its own connector | `TMS_BASE`, `TMS_API_KEY` |
+| Voice | Queue + DTMF flow only | `VOICE_PROVIDER` |
+| Compliance | Not done: Meta template approval, DPDP review, real opt-in records | — |
+
 ## Verified
 - Eval harness: **300/300** gold actions incl. slot/day, landmark/pincode, bad-pincode rejection. Honest label: sample conversations are templated, so this proves the state machine covers the known shapes — not real-world accuracy. Held-out phrasing will fall to clarify/ops, by design.
-- 77/77 unit tests (state machine, outbox dedupe/reconcile, OTP policy, fake-attempt, contact caps, digit-PIN variants, proof tamper, ledger chain, holdout gates, EV caps, chaos invariants, offer compiler, fake dossier); HTTP hooks + overlay endpoints smoke-tested end to end.
+- 110/110 unit tests (77 core + 33 product-layer in `test_features.py`; state machine, outbox dedupe/reconcile, OTP policy, fake-attempt, contact caps, digit-PIN variants, proof tamper, ledger chain, holdout gates, EV caps, chaos invariants, offer compiler, fake dossier); HTTP hooks + overlay endpoints smoke-tested end to end.
 - Holdout: whole-template split, 57/57 held out, 95% Wilson CI 0.937–1.0, false writes 0, maturity **L1 capped** (sandbox write-back verified live; no real-desk shadow evidence).
 - Proof-carrying writes: every confirmed action gets a proof bundle (claims + evidence hash, no PII) before any TMS write; every write attempt/dedupe appends a hash-chained ledger receipt.
 - Docs: `discovery.md` (M1), `ARCHITECTURE.md`, `WALKTHROUGH.md`, `DEMO_SCRIPT.md`, plus FDE pack in `docs/`: discovery dossier (source-labelled, no invented interviews), pilot charter (kill criteria, SAP stakeholder access/power, HITL RACI), connector matrix/quirk log, iteration postmortem, commercial sheet, failure-first blog draft, seeded eval report (`make_eval_seed_report.py`).
