@@ -4,7 +4,66 @@ Chat-first NDR rescue for Dellivery: reach every failed COD delivery in the cust
 
 **Design choice that matters:** deterministic agent, no LLM in the loop. Legal said no phone numbers/addresses in third-party AI logs, brands said no refund/discount promises, couriers get penalised for double-booking. A rule-based state machine cannot hallucinate a discount, cannot leak PII to a model vendor, costs ~₹0.15/message in infra, and is fully testable against the 300 gold conversations. An LLM can be added later behind the same confirmation gate for free-text it cannot parse — today unparsed text asks a clarifying question or hands to ops, never guesses a write-back.
 
-## Run
+## Setup
+
+```bash
+git clone https://github.com/Laukikrathod2007/Accio
+cd Accio
+python3 app.py                      # starts on PORT (default 8000), stdlib only — no pip install
+```
+
+Copy `.env.example` to `.env` and fill in the values you need:
+
+```bash
+cp .env.example .env
+# minimum for the eval hooks:  EVAL_HOOKS=1  (already the default)
+# live TMS write-back:         TMS_API_KEY=<your sandbox key>
+# ops desk login:              OPS_TOKEN=<any secret>
+# state persistence:           STATE_FILE=/var/data/state.json
+```
+
+Get a TMS sandbox key: `POST https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenants {"name":"..."}` — the endpoint is flaky, retry with backoff.
+
+**No test logins required.** The eval hooks (`POST /api/eval/conversations`, `POST /api/eval/conversations/{id}/messages`) work without any authentication. The ops console at `/` is also open by default — set `OPS_TOKEN` in env to require a token for desk endpoints.
+
+## Feature status
+
+| Feature | Status | How to verify |
+|---|---|---|
+| Eval hooks (exact spec shape) | ✅ live | `POST /api/eval/conversations {"awb","tms_api_key"}` |
+| Agent: 4 languages, 5 failure reasons | ✅ 300/300 templated eval | `python3 eval_harness.py` |
+| TMS client: backoff, rate-limit, pagination, idempotency | ✅ tested | `GET /api/outbox`, unit tests |
+| Idempotent write-back + lost-response reconcile | ✅ tested | `POST /api/outbox/reconcile`, `test_features.py` |
+| Pincode serviceability pre-check | ✅ live (calls `/v1/pincodes/{pin}`) | Try pincode 999999 → rejected before confirm |
+| Per-shipment timeline | ✅ live | `GET /api/conversations` → `timeline` field |
+| Ops console: filters, takeover, metrics | ✅ live | `/` |
+| Human reply + release to bot | ✅ live | `POST /api/conversations/{id}/agent-message`, `.../release` |
+| Exception queue (P0–P3, SLA-sorted) | ✅ live | `GET /api/exceptions` |
+| WhatsApp reply buttons | ✅ live | `{"button_id":"tm_morning"}` in eval messages |
+| Fake-attempt disputes | ✅ live | `GET /api/disputes` |
+| Per-brand policy (G2) | ✅ live | `GET /api/brands`, `POST /api/brands/{name}` |
+| A/B experiment + holdout | ✅ live (off by default) | `EXPERIMENT=1`, `GET /api/experiment` |
+| Voice callback queue + DTMF | ✅ queue only (no provider) | `GET /api/voice/queue`, `POST /api/voice/{id}/keypress` |
+| WhatsApp Cloud API adapter | ✅ implemented, not wired to Meta | Set `WA_TOKEN`, `WA_PHONE_ID` |
+| Persistence across restarts | ✅ implemented | `STATE_FILE=` env |
+| Optional masked LLM fallback | ✅ implemented, off by default | `LLM_API_KEY=` env |
+| PII masking (phone/email/card/OTP) | ✅ tested | `test_redteam.py` |
+| STOP opt-out (all variants, all states) | ✅ tested | `test_features.py::StopPrecedence` |
+| Proof ledger + hash chain | ✅ live | `GET /api/ledger/verify` |
+| Pre-delivery check (bonus) | ✅ live | `reason_code: PRE_DELIVERY` |
+| Discount/refund refusal | ✅ no-promise rule enforced in code | `test_redteam.py` |
+| Discovery note (M1) | ✅ | `docs/discovery.md`, `docs/FDE_DISCOVERY_DOSSIER.md` |
+
+## AI usage log
+
+**How AI was used to build this project:**
+
+- Claude (Kiro IDE) wrote and iterated on all code, tests, and documentation across 5 days of building.
+- The agent runtime is **fully deterministic** — no AI/LLM runs at request time. No customer message, phone number, address, or AWB is ever sent to any AI vendor.
+- AI was used only during development (code generation, debugging, red-teaming) — not in production.
+- An optional `LLM_API_KEY` env var enables an intent-extraction fallback for unparsed free text; it strips all digits and address words before the call, never receives PII, and only proposes a slot/intent that the customer must still confirm. It is **off by default**.
+
+
 ```
 python3 app.py            # PORT env, default 8000; stdlib only
 TMS_API_KEY=<key> python3 app.py   # enables TMS poll + write-back

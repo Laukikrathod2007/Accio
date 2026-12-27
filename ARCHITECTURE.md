@@ -1,18 +1,79 @@
 # Architecture
 
+## System diagram
+
 ```
-TMS sandbox ──poll 50/page, 30/min──▶ Ingest (dedupe by AWB)
-     ▲                                      │
-     │ write-back (Idempotency-Key,         ▼
-     │  retry 5xx/429, pincode pre-check) Conversation state machine
-     └──────────────────────────────  (deterministic, 4 languages,
-                                        confirmation gate before any write)
-                                            │
-                              Ops console (list, transcript, takeover,
-                              rescued, cost/rescued)   Eval hooks
+Customer (WhatsApp / eval hook)
+        │  text / button_id
+        ▼
+┌─────────────────────────────────────────────────────────┐
+│  app.py  –  ThreadingHTTPServer (stdlib only)           │
+│                                                         │
+│  Inbound                                                │
+│  ┌──────────────┐    ┌────────────────────────────────┐ │
+│  │ eval hooks   │    │ /webhooks/whatsapp              │ │
+│  │ POST /api/   │    │ HMAC-verify → parse buttons /  │ │
+│  │ eval/conv… │    │ text → same agent path         │ │
+│  └──────┬───────┘    └───────────────┬────────────────┘ │
+│         │                            │                   │
+│         ▼                            ▼                   │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │  Conv (per-shipment state machine)               │   │
+│  │  detect_lang → parse_day_slot / parse_address    │   │
+│  │  → pending → validate_action → confirmed         │   │
+│  │  STOP / abuse / discount / fake-attempt guards   │   │
+│  │  brand policy → buttons_for (up to 3 buttons)   │   │
+│  └──────────────────────┬───────────────────────────┘   │
+│                         │ confirmed action               │
+│                         ▼                                │
+│  ┌──────────────────────────────────────────────────┐   │
+│  │  Outbox (single writer, WRITE_LOCK)              │   │
+│  │  make_proof → verify_proof → TMSClient.writeback │   │
+│  │  Idempotency-Key (SHA-256 awb+action+payload)    │   │
+│  │  status: pending → sent / unknown / failed       │   │
+│  │  reconcile: GET /v1/shipments/{awb} → settle()   │   │
+│  └──────────────────────┬───────────────────────────┘   │
+│                         │                                │
+│                         ▼                                │
+│  Ledger (hash-chain receipts)   PROOFS dict             │
+└─────────────────────────────────────────────────────────┘
+        │  Bearer + Idempotency-Key
+        ▼
+TMS sandbox  (30 req/min, random 500s, paginated)
+POST /v1/shipments/{awb}/reattempt|address|payment-mode|rto|opt-out
+GET  /v1/pincodes/{pin}   (serviceability pre-check)
+GET  /v1/ndr?status=open  (poll, paginated)
 ```
 
 Single-file stdlib Python (`app.py`), no dependencies, `PORT` env — deploys anywhere (Procfile included). State is in-memory for the pilot/eval; production swap is a table keyed by conversation_id/AWB behind the same `Conv` interface, plus a queue for poll/reminder timers (30-min reach SLA, one reminder at T+X, then ops).
+
+## Data model
+
+| Object | Lives in | Key fields |
+|---|---|---|
+| `Conv` | `CONVS` dict (memory / `STATE_FILE` JSON) | `id`, `meta` (awb/brand/reason/language), `state`, `pending`, `action`, `turns[]`, `timeline[]`, `buttons[]`, `arm` |
+| `OutboxEntry` | `outbox.entries` dict | `key` (Idempotency-Key), `awb`, `action`, `status` (pending/sent/unknown/failed), `proof_hash`, `result` |
+| `LedgerReceipt` | `LEDGER.receipts` list | `seq`, `ts`, `kind`, `awb`, `action`, `idempotency_key`, `proof_hash`, `prev_hash`, `receipt_hash` |
+| `ProofBundle` | `PROOFS` dict | `proof_hash`, `claims[]`, `evidence_hash`, `masked_turns_hash` |
+| `Dispute` | `DISPUTES.items` dict | `id`, `conversation_id`, `awb`, `customer_statement`, `evidence_requested`, `status`, `outcome` |
+| `VoiceCall` | `VOICE.items` dict | `id`, `conversation_id`, `language`, `script`, `status`, `keypresses[]` |
+| `BrandConfig` | `BRANDS.brands` dict | `allowed_actions[]`, `languages[]`, `tone`, `sign_off` |
+
+State snapshot (`STATE_FILE`): atomic `open → write → os.replace`, excludes live function references (`pin_check`, `tms_client`), restored on boot.
+
+## Trade-offs
+
+| Decision | What we chose | What we gave up | Why |
+|---|---|---|---|
+| No LLM at runtime | Deterministic rules + parser | Coverage on messy free text | No PII leaves server; no discount can be hallucinated; fully testable |
+| Stdlib only | Zero dependencies | Richer frameworks | Deploys anywhere, no pip install, no supply-chain risk |
+| In-memory state | Simple; eval-friendly | Survives restarts only with `STATE_FILE` | Pilot scale; production swap is one line |
+| Buttons + free text | Lower friction than text-only; covers what buttons can't | More complex than buttons-only | Addresses need landmarks and pincodes; slots need "parso subah" |
+| State machine single writer | No double-books | Throughput capped at one write at a time | Courier penalties for duplicate reschedules outweigh throughput concerns |
+| Lost-response → reconcile | Never blind-retry | Extra GET to TMS before re-send | A 503 after a successful write must not create two timeline entries |
+| Confirm before every write | Zero false writes | Longer conversation | Courier SLA, brand trust, legal requirement |
+
+
 
 ## Safety invariants (tested)
 - No write-back without explicit customer confirmation, except opt-out.
