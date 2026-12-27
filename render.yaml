@@ -2,7 +2,7 @@ services:
   - type: web
     name: dellivery-ndr-rescue
     runtime: python
-    plan: free
+    plan: starter
     buildCommand: "true"
     startCommand: python3 app.py
     healthCheckPath: /health
